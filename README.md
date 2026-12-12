@@ -1,9 +1,5 @@
 # Jadwalin
 
-<p align="center">
-  <img src="logojadwalin.png" alt="Logo Jadwalin" width="110">
-</p>
-
 <h3 align="center">Aplikasi untuk Mengatur Jadwal Kegiatan Organisasi</h3>
 
 Jadwalin adalah aplikasi web sederhana untuk membantu organisasi mengatur kegiatan. Lewat aplikasi ini, admin bisa membuat agenda dan mengelola anggota. Anggota bisa melihat kegiatan, membuka detailnya, lalu mendaftar.
