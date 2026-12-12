@@ -1,0 +1,66 @@
+<?php
+require __DIR__ . '/config.php';
+
+$method = $_SERVER['REQUEST_METHOD'];
+$id     = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$uid    = isset($_GET['user_id']) ? (int)$_GET['user_id'] : 0;
+
+// Kolom 'terdaftar' = 1 jika user_id tersebut sudah mendaftar ke agenda
+function selectSql(): string {
+    return 'SELECT a.*, k.nama_kategori, u.nama AS nama_pic,
+                   (SELECT COUNT(*) FROM pendaftaran px WHERE px.agenda_id = a.id) AS jumlah_peserta,
+                   EXISTS(SELECT 1 FROM pendaftaran p WHERE p.agenda_id = a.id AND p.user_id = :uid) AS terdaftar
+            FROM agenda a
+            LEFT JOIN kategori_kegiatan k ON k.id = a.kategori_id
+            LEFT JOIN users u ON u.id = a.pic_id';
+}
+
+function validate(array $d): array {
+    need($d, ['nama_kegiatan', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi', 'kategori_id', 'pic_id']);
+    $status = $d['status'] ?? 'Direncanakan';
+    if (!in_array($status, ['Direncanakan', 'Berlangsung', 'Selesai', 'Batal'], true)) fail('Status kegiatan tidak valid');
+    return [
+        trim($d['nama_kegiatan']), $d['tanggal'], $d['jam_mulai'], $d['jam_selesai'],
+        trim($d['lokasi']), $d['kategori_id'] ?: null, $d['pic_id'] ?: null,
+        $d['deskripsi'] ?? '', $status,
+    ];
+}
+
+try {
+    switch ($method) {
+        case 'GET':
+            if ($id) {
+                $st = $pdo->prepare(selectSql() . ' WHERE a.id = :id');
+                $st->execute([':uid' => $uid, ':id' => $id]);
+                $row = $st->fetch();
+                $row ? out($row) : fail('Agenda tidak ditemukan', 404);
+            }
+            $st = $pdo->prepare(selectSql() . ' ORDER BY a.tanggal, a.jam_mulai');
+            $st->execute([':uid' => $uid]);
+            out($st->fetchAll());
+
+        case 'POST':
+            $p = validate(body());
+            $pdo->prepare('INSERT INTO agenda (nama_kegiatan, tanggal, jam_mulai, jam_selesai, lokasi, kategori_id, pic_id, deskripsi, status)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute($p);
+            out(['id' => (int)$pdo->lastInsertId()], 201);
+
+        case 'PUT':
+            if (!$id) fail('ID wajib diisi');
+            $p = validate(body());
+            $p[] = $id;
+            $pdo->prepare('UPDATE agenda SET nama_kegiatan=?, tanggal=?, jam_mulai=?, jam_selesai=?, lokasi=?, kategori_id=?, pic_id=?, deskripsi=?, status=?
+                           WHERE id=?')->execute($p);
+            out(['ok' => true]);
+
+        case 'DELETE':
+            if (!$id) fail('ID wajib diisi');
+            $pdo->prepare('DELETE FROM agenda WHERE id = ?')->execute([$id]);
+            out(['ok' => true]);
+
+        default:
+            fail('Method tidak didukung', 405);
+    }
+} catch (PDOException $e) {
+    fail('Kesalahan database', 500);
+}
