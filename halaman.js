@@ -1,489 +1,674 @@
+/* ============================================================
+   Jadwalin - frontend
+   Semua data diambil/disimpan lewat API PHP -> database MySQL.
+   ============================================================ */
 
-const statusDaftar = [
-    "Direncanakan",
-    "Berlangsung",
-    "Selesai",
-    "Batal"
-];
+// "." jika file PHP satu folder dengan halaman.html, atau "api" jika di subfolder api/.
+const API_URL = ".";
 
-let penggunaAktif = null;
+const menus = {
+  admin: [
+    ["\u{1F3E0}", "Dashboard", "admin-home"],
+    ["\u{1F4C5}", "Kelola Agenda", "admin-agenda"],
+    ["\u{1F465}", "Kelola Anggota", "admin-anggota"],
+    ["\u{1F3F7}\uFE0F", "Kategori", "admin-kategori"],
+    ["\u{1F4CA}", "Laporan", "admin-laporan"],
+  ],
+  user: [
+    ["\u{1F3E0}", "Dashboard", "user-home"],
+    ["\u{1F464}", "Profil", "user-profil"],
+  ],
+};
 
-let kegiatan = [
-    {
-        id: 1,
-        nama: "Rapat Koordinasi",
-        tanggal: "2026-10-14",
-        waktu: "09:00",
-        lokasi: "Ruang Rapat",
-        pic: "Siti Nurhaliza",
-        status: "Direncanakan",
-        deskripsi: "Membahas rencana kegiatan organisasi."
-    },
-    {
-        id: 2,
-        nama: "Pelatihan Organisasi",
-        tanggal: "2026-10-18",
-        waktu: "08:00",
-        lokasi: "Aula",
-        pic: "Andi Pratama",
-        status: "Direncanakan",
-        deskripsi: "Pelatihan kepemimpinan dan organisasi."
-    },
-    {
-        id: 3,
-        nama: "Bakti Sosial",
-        tanggal: "2026-10-20",
-        waktu: "08:00",
-        lokasi: "Kampung Melati",
-        pic: "Budi Santoso",
-        status: "Berlangsung",
-        deskripsi: "Kegiatan pengabdian kepada masyarakat."
-    },
-    {
-        id: 4,
-        nama: "Seminar Kepemimpinan",
-        tanggal: "2026-10-25",
-        waktu: "09:00",
-        lokasi: "Aula",
-        pic: "Dewi Lestari",
-        status: "Selesai",
-        deskripsi: "Seminar pengembangan kepemimpinan."
-    },
-    {
-        id: 5,
-        nama: "Peringatan Hari Pahlawan",
-        tanggal: "2026-11-10",
-        waktu: "08:00",
-        lokasi: "Lapangan",
-        pic: "Rizky Maulana",
-        status: "Batal",
-        deskripsi: "Agenda peringatan Hari Pahlawan."
-    }
-];
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-let anggota = [
-    { nama: "Andi Pratama", nim: "A123456", jabatan: "Ketua" },
-    { nama: "Siti Nurhaliza", nim: "A123457", jabatan: "Sekretaris" },
-    { nama: "Budi Santoso", nim: "A123458", jabatan: "Bendahara" },
-    { nama: "Dewi Lestari", nim: "A123459", jabatan: "Anggota" },
-    { nama: "Rizky Maulana", nim: "A123460", jabatan: "Anggota" }
-];
+let currentUser = null;
+let role = "admin";
+let members = [];
+let agendas = [];
+let categories = [];
+let selectedAgendaId = null;
+let adminParticipantsAgendaId = null;
+let editingMemberId = null;
+let editingAgendaId = null;
+let editingCategoryId = null;
 
-const menuAdmin = [
-    { id: "Dashboard", teks: "▦ Dashboard", halaman: "Dashboard" },
-    { id: "Kegiatan", teks: "▣ Kelola Kegiatan", halaman: "Kegiatan" },
-    { id: "Anggota", teks: "♟ Kelola Anggota", halaman: "Anggota" },
-    { id: "Kalender", teks: "▦ Kalender", halaman: "Kalender" },
-    { id: "Laporan", teks: "▤ Laporan", halaman: "Laporan" },
-    { id: "Pengaturan", teks: "⚙ Pengaturan", halaman: "Pengaturan" }
-];
-
-const menuAnggota = [
-    { id: "Dashboard", teks: "▦ Dashboard", halaman: "Dashboard" },
-    { id: "Laporan", teks: "▤ Laporan", halaman: "Laporan" },
-    { id: "Pengaturan", teks: "⚙ Pengaturan", halaman: "Pengaturan" }
-];
-
-function teksAman(teks) {
-    return String(teks ?? "").replace(/[&<>"']/g, karakter => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[karakter]);
+const $ = (s) => document.querySelector(s);
+let toastTimer;
+function notify(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-function formatTanggal(tanggal) {
-    if (!tanggal) return "-";
-
-    const bagian = tanggal.split("-");
-    return `${bagian[2]}-${bagian[1]}-${bagian[0]}`;
+/* ---------- Helper ---------- */
+async function api(path, { method = "GET", data } = {}) {
+  const url = API_URL && API_URL !== "." ? `${API_URL}/${path}` : path;
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: data ? JSON.stringify(data) : undefined,
+  });
+  const text = await res.text();
+  let json;
+  try {
+    json = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("Respons server tidak valid. Pastikan aplikasi dibuka lewat server PHP (XAMPP/Laragon).");
+  }
+  if (!res.ok) throw new Error(json.error || "Terjadi kesalahan pada server");
+  return json;
 }
 
-function kelasStatus(status) {
-    const kelas = {
-        "Direncanakan": "status-direncanakan",
-        "Berlangsung": "status-berlangsung",
-        "Selesai": "status-selesai",
-        "Batal": "status-batal"
-    };
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    return kelas[status] || "";
+const todayISO = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD
+const hhmm = (t) => String(t).slice(0, 5);
+const jam = (a) => `${hhmm(a.jam_mulai).replace(":", ".")} - ${hhmm(a.jam_selesai).replace(":", ".")}`;
+const tglPanjang = (iso) => { const [y, m, d] = iso.split("-"); return `${+d} ${BULAN[m - 1]} ${y}`; };
+const tglParts = (iso) => { const [, m, d] = iso.split("-"); return { d: +d, bln: BULAN[m - 1].slice(0, 3).toUpperCase() }; };
+const upcoming = () => agendas.filter((a) => ["Direncanakan", "Berlangsung", "Aktif"].includes(a.status) && a.tanggal >= todayISO());
+
+/* ---------- Navigasi ---------- */
+function showSubView(id) {
+  document.querySelectorAll(".sub-view").forEach((v) => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("#menu a").forEach((a) => a.classList.toggle("active", a.dataset.go === id));
 }
 
-function tampilanStatus(status) {
-    return `<span class="status ${kelasStatus(status)}">${teksAman(status)}</span>`;
+function renderMenu() {
+  $("#menu").innerHTML = menus[role]
+    .map(([i, t, id]) => `<a href="#" data-go="${id}"><span class="nav-icon">${i}</span> <span>${t}</span></a>`)
+    .join("");
+  $("#uName").textContent = currentUser.nama;
+  $("#uSub").textContent = role === "admin" ? currentUser.email || "" : currentUser.nim || "";
 }
 
-/* LOGIN */
-
-document.getElementById("formLogin").addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const nama = document.getElementById("namaPengguna").value.trim();
-    const kataSandi = document.getElementById("kataSandi").value;
-    const peran = document.getElementById("jenisAkun").value;
-    const pesan = document.getElementById("pesanLogin");
-
-    if (!nama || !kataSandi) {
-        pesan.textContent = "Nama pengguna dan kata sandi wajib diisi.";
-        return;
-    }
-
-    // Demo tampilan: login belum terhubung ke server.
-    penggunaAktif = {
-        nama: nama,
-        peran: peran
-    };
-
-    document.getElementById("halamanLogin").classList.add("tersembunyi");
-    document.getElementById("aplikasi").classList.remove("tersembunyi");
-
-    document.getElementById("namaTampilan").textContent = nama;
-    document.getElementById("namaHeader").textContent = nama;
-    document.getElementById("peranTampilan").textContent =
-        peran === "admin" ? "Admin" : "Anggota";
-    document.getElementById("peranHeader").textContent =
-        peran === "admin" ? "Administrator" : "Anggota";
-    document.getElementById("inisialPengguna").textContent =
-        nama.charAt(0).toUpperCase();
-
-    document.getElementById("pengaturanNama").value = nama;
-    document.getElementById("pengaturanPeran").value =
-        peran === "admin" ? "Admin" : "Anggota";
-
-    buatMenu();
-    perbaruiSemuaData();
-    bukaHalaman("Dashboard");
-});
-
-function keluarAplikasi() {
-    penggunaAktif = null;
-
-    document.getElementById("aplikasi").classList.add("tersembunyi");
-    document.getElementById("halamanLogin").classList.remove("tersembunyi");
-    document.getElementById("formLogin").reset();
-    document.getElementById("pesanLogin").textContent = "";
+/* ---------- Load data dari API ---------- */
+async function loadAgendas() {
+  const q = role === "user" ? `?user_id=${currentUser.id}` : "";
+  agendas = await api(`agenda.php${q}`);
 }
 
-/* MENU BERDASARKAN PERAN */
-
-function buatMenu() {
-    const menu = penggunaAktif.peran === "admin" ? menuAdmin : menuAnggota;
-    const wadah = document.getElementById("menuNavigasi");
-
-    wadah.innerHTML = menu.map(item => `
-        <button class="menu-item"
-            data-halaman="${item.id}"
-            onclick="bukaHalaman('${item.halaman}')">
-            ${item.teks}
-        </button>
-    `).join("");
-
-    document.querySelectorAll(".khusus-admin").forEach(elemen => {
-        elemen.classList.toggle("tersembunyi", penggunaAktif.peran !== "admin");
-    });
+async function loadMembers() {
+  members = await api("anggota.php");
 }
 
-/* PINDAH HALAMAN */
-
-function bukaHalaman(namaHalaman) {
-    if (!penggunaAktif) return;
-
-    if (penggunaAktif.peran === "anggota" &&
-        !["Dashboard", "Laporan", "Pengaturan"].includes(namaHalaman)) {
-        namaHalaman = "Dashboard";
-    }
-
-    const daftarHalaman = [
-        "Dashboard", "Kegiatan", "Anggota",
-        "Kalender", "Laporan", "Pengaturan"
-    ];
-
-    daftarHalaman.forEach(nama => {
-        document.getElementById("halaman" + nama).classList.add("tersembunyi");
-    });
-
-    document.getElementById("halaman" + namaHalaman).classList.remove("tersembunyi");
-
-    document.getElementById("judulHalaman").textContent = {
-        Dashboard: "Dashboard",
-        Kegiatan: "Kelola Kegiatan",
-        Anggota: "Kelola Anggota",
-        Kalender: "Kalender Kegiatan",
-        Laporan: "Laporan Kegiatan",
-        Pengaturan: "Pengaturan"
-    }[namaHalaman];
-
-    document.getElementById("deskripsiHalaman").textContent = {
-        Dashboard: "Ringkasan informasi kegiatan organisasi.",
-        Kegiatan: "Tambah, ubah, dan hapus agenda kegiatan.",
-        Anggota: "Kelola data anggota organisasi.",
-        Kalender: "Lihat jadwal kegiatan berdasarkan tanggal.",
-        Laporan: "Rekap kegiatan dan informasi organisasi.",
-        Pengaturan: "Kelola informasi akun yang digunakan."
-    }[namaHalaman];
-
-    document.querySelectorAll(".menu-item").forEach(tombol => {
-        tombol.classList.toggle(
-            "aktif",
-            tombol.dataset.halaman === namaHalaman
-        );
-    });
-
-    if (namaHalaman === "Kegiatan") tampilkanKegiatan();
-    if (namaHalaman === "Anggota") tampilkanAnggota();
-    if (namaHalaman === "Kalender") tampilkanKalender();
-    if (namaHalaman === "Laporan") tampilkanLaporan();
+async function loadCategories() {
+  categories = await api("kategori.php");
 }
 
-/* DASHBOARD DAN RINGKASAN */
-
-function perbaruiSemuaData() {
-    const jumlah = status => kegiatan.filter(item => item.status === status).length;
-
-    document.getElementById("jumlahDirencanakan").textContent = jumlah("Direncanakan");
-    document.getElementById("jumlahBerlangsung").textContent = jumlah("Berlangsung");
-    document.getElementById("jumlahSelesai").textContent = jumlah("Selesai");
-    document.getElementById("jumlahBatal").textContent = jumlah("Batal");
-
-    document.getElementById("tabelDashboard").innerHTML = kegiatan.map(item => `
-        <tr>
-            <td>${teksAman(item.nama)}</td>
-            <td>${formatTanggal(item.tanggal)}</td>
-            <td>${teksAman(item.lokasi)}</td>
-            <td>${tampilanStatus(item.status)}</td>
-        </tr>
-    `).join("");
-
-    tampilkanKegiatan();
-    tampilkanAnggota();
-    tampilkanLaporan();
+async function refreshAll() {
+  await loadAgendas();
+  if (role === "admin") {
+    await Promise.all([loadMembers(), loadCategories()]);
+    renderCategoryOptions();
+  }
+  renderAll();
 }
 
-/* KELOLA KEGIATAN */
-
-function tampilkanFormKegiatan(id = null) {
-    if (penggunaAktif?.peran !== "admin") return;
-
-    document.getElementById("formDataKegiatan").reset();
-    document.getElementById("idKegiatan").value = "";
-
-    if (id !== null) {
-        const item = kegiatan.find(k => k.id === id);
-        if (!item) return;
-
-        document.getElementById("idKegiatan").value = item.id;
-        document.getElementById("namaKegiatan").value = item.nama;
-        document.getElementById("tanggalKegiatan").value = item.tanggal;
-        document.getElementById("waktuKegiatan").value = item.waktu;
-        document.getElementById("lokasiKegiatan").value = item.lokasi;
-        document.getElementById("picKegiatan").value = item.pic;
-        document.getElementById("statusKegiatan").value = item.status;
-        document.getElementById("deskripsiKegiatan").value = item.deskripsi;
-        document.getElementById("judulFormKegiatan").textContent = "Ubah Kegiatan";
-    } else {
-        document.getElementById("judulFormKegiatan").textContent = "Tambah Kegiatan";
-    }
-
-    document.getElementById("formKegiatan").classList.remove("tersembunyi");
-    document.getElementById("formKegiatan").scrollIntoView({ behavior: "smooth" });
+function renderAll() {
+  if (role === "admin") {
+    renderAdminHome();
+    renderAgendaTable($("#qAgenda").value);
+    renderMembersTable($("#q").value);
+    renderCategoriesTable();
+  } else {
+    renderUserHome();
+    renderProfile();
+    renderAgendaDetail();
+  }
 }
 
-function tutupFormKegiatan() {
-    document.getElementById("formKegiatan").classList.add("tersembunyi");
-}
+/* ---------- ADMIN: Dashboard ---------- */
+function renderAdminHome() {
+  const month = todayISO().slice(0, 7);
+  $("#stat-agenda").textContent = agendas.filter((a) => a.tanggal.startsWith(month)).length;
+  $("#stat-anggota").textContent = members.length;
+  $("#stat-hariini").textContent = agendas.filter((a) => a.tanggal === todayISO()).length;
 
-document.getElementById("formDataKegiatan").addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (penggunaAktif?.peran !== "admin") return;
-
-    const id = document.getElementById("idKegiatan").value;
-
-    const data = {
-        id: id ? Number(id) : Date.now(),
-        nama: document.getElementById("namaKegiatan").value.trim(),
-        tanggal: document.getElementById("tanggalKegiatan").value,
-        waktu: document.getElementById("waktuKegiatan").value,
-        lokasi: document.getElementById("lokasiKegiatan").value.trim(),
-        pic: document.getElementById("picKegiatan").value.trim(),
-        status: document.getElementById("statusKegiatan").value,
-        deskripsi: document.getElementById("deskripsiKegiatan").value.trim()
-    };
-
-    if (id) {
-        kegiatan = kegiatan.map(item => item.id === Number(id) ? data : item);
-    } else {
-        kegiatan.push(data);
-    }
-
-    tutupFormKegiatan();
-    perbaruiSemuaData();
-    bukaHalaman("Kegiatan");
-});
-
-function tampilkanKegiatan() {
-    const wadah = document.getElementById("tabelKegiatan");
-    if (!wadah) return;
-
-    const kataKunci = (
-        document.getElementById("cariKegiatan")?.value || ""
-    ).toLowerCase();
-
-    const hasil = kegiatan.filter(item =>
-        item.nama.toLowerCase().includes(kataKunci)
-    );
-
-    if (hasil.length === 0) {
-        wadah.innerHTML = `<tr><td colspan="5">Data kegiatan tidak ditemukan.</td></tr>`;
-        return;
-    }
-
-    wadah.innerHTML = hasil.map(item => `
-        <tr>
-            <td>${teksAman(item.nama)}</td>
-            <td>${formatTanggal(item.tanggal)}</td>
-            <td>${teksAman(item.lokasi)}</td>
-            <td>${tampilanStatus(item.status)}</td>
-            <td>
-                <div class="aksi-tabel">
-                    <button class="tombol-kecil"
-                        onclick="tampilkanFormKegiatan(${item.id})">Ubah</button>
-                    <button class="tombol-kecil tombol-hapus"
-                        onclick="hapusKegiatan(${item.id})">Hapus</button>
-                </div>
-            </td>
-        </tr>
-    `).join("");
-}
-
-function hapusKegiatan(id) {
-    if (penggunaAktif?.peran !== "admin") return;
-
-    const item = kegiatan.find(k => k.id === id);
-    if (!item) return;
-
-    if (confirm(`Yakin ingin menghapus kegiatan "${item.nama}"?`)) {
-        kegiatan = kegiatan.filter(k => k.id !== id);
-        perbaruiSemuaData();
-    }
-}
-
-/* KELOLA ANGGOTA */
-
-function tampilkanFormAnggota() {
-    if (penggunaAktif?.peran !== "admin") return;
-    document.getElementById("formDataAnggota").reset();
-    document.getElementById("formAnggota").classList.remove("tersembunyi");
-}
-
-document.getElementById("formDataAnggota").addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (penggunaAktif?.peran !== "admin") return;
-
-    anggota.push({
-        nama: document.getElementById("namaAnggota").value.trim(),
-        nim: document.getElementById("nimAnggota").value.trim(),
-        jabatan: document.getElementById("jabatanAnggota").value.trim()
-    });
-
-    document.getElementById("formAnggota").classList.add("tersembunyi");
-    perbaruiSemuaData();
-});
-
-function tampilkanAnggota() {
-    const wadah = document.getElementById("tabelAnggota");
-    if (!wadah) return;
-
-    wadah.innerHTML = anggota.map((item, index) => `
-        <tr>
-            <td>${teksAman(item.nama)}</td>
-            <td>${teksAman(item.nim)}</td>
-            <td>${teksAman(item.jabatan)}</td>
-            <td>
-                <button class="tombol-kecil tombol-hapus"
-                    onclick="hapusAnggota(${index})">Hapus</button>
-            </td>
-        </tr>
-    `).join("");
-}
-
-function hapusAnggota(index) {
-    if (penggunaAktif?.peran !== "admin") return;
-
-    if (confirm("Yakin ingin menghapus anggota ini?")) {
-        anggota.splice(index, 1);
-        perbaruiSemuaData();
-    }
-}
-
-/* KALENDER */
-
-function tampilkanKalender() {
-    const wadah = document.getElementById("daftarKalender");
-    if (!wadah) return;
-
-    const tanggal = document.getElementById("filterTanggal").value;
-
-    const hasil = kegiatan
-        .filter(item => !tanggal || item.tanggal === tanggal)
-        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-
-    if (hasil.length === 0) {
-        wadah.innerHTML = "<p>Tidak ada kegiatan pada tanggal tersebut.</p>";
-        return;
-    }
-
-    wadah.innerHTML = hasil.map(item => `
-        <div class="item-kalender">
-            <strong>${teksAman(item.nama)}</strong>
-            <p>${formatTanggal(item.tanggal)} · ${teksAman(item.waktu)} · ${teksAman(item.lokasi)}</p>
-            <p>Status: ${tampilanStatus(item.status)}</p>
+  const next = upcoming()[0];
+  $("#admin-soon").innerHTML = next
+    ? `<div class="soon-item">
+        <div class="date">${tglParts(next.tanggal).d} <small>${tglParts(next.tanggal).bln}</small></div>
+        <div class="details">
+          <h3>${esc(next.nama_kegiatan)}</h3>
+          <p>🕒 ${jam(next)}</p>
+          <p>📍 ${esc(next.lokasi)}</p>
         </div>
-    `).join("");
+      </div>`
+    : `<p class="muted">Belum ada agenda mendatang.</p>`;
 }
 
-/* LAPORAN */
-
-function tampilkanLaporan() {
-    const jumlahPeserta = anggota.length;
-
-    document.getElementById("totalLaporan").textContent = kegiatan.length;
-    document.getElementById("totalAnggotaLaporan").textContent = anggota.length;
-    document.getElementById("totalPeserta").textContent = jumlahPeserta;
-    document.getElementById("totalBatalLaporan").textContent =
-        kegiatan.filter(item => item.status === "Batal").length;
-
-    document.getElementById("tabelLaporan").innerHTML = kegiatan.map(item => `
-        <tr>
-            <td>${teksAman(item.nama)}</td>
-            <td>${formatTanggal(item.tanggal)}</td>
-            <td>${teksAman(item.pic)}</td>
-            <td>${tampilanStatus(item.status)}</td>
-        </tr>
-    `).join("");
+/* ---------- ADMIN: Agenda (CRUD) ---------- */
+function renderAgendaTable(filter = "") {
+  const categoryId = $("#filterKategori")?.value || "";
+  const picId = $("#filterPic")?.value || "";
+  const status = $("#filterStatus")?.value || "";
+  const date = $("#filterTanggal")?.value || "";
+  const needle = filter.toLowerCase();
+  const rows = agendas.filter((a) => [a.nama_kegiatan, a.nama_kategori, a.nama_pic, a.lokasi].some((v) => String(v || "").toLowerCase().includes(needle)) && (!categoryId || String(a.kategori_id) === categoryId) && (!picId || String(a.pic_id) === picId) && (!status || a.status === status) && (!date || a.tanggal === date));
+  $("#agenda-rows").innerHTML = rows.length
+    ? rows
+        .map(
+          (a, i) => `<tr>
+        <td><b>${i + 1}.</b></td>
+        <td>${esc(a.nama_kegiatan)}</td>
+        <td>${tglPanjang(a.tanggal)}</td>
+        <td>${esc(a.lokasi)}<small class="table-sub">${esc(a.nama_kategori || "Tanpa kategori")} · PIC: ${esc(a.nama_pic || "-")}</small></td>
+        <td>${esc(a.status)}</td>
+        <td class="act-btns">
+          <button class="btn-people" data-participants="${a.id}" title="Kelola peserta">Peserta (${a.jumlah_peserta || 0})</button>
+          <button class="btn-edit" data-edit-agenda="${a.id}" title="Ubah">✎</button>
+          <button class="btn-cross" data-del-agenda="${a.id}" title="Hapus">✕</button>
+        </td>
+      </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="6" class="empty-row">Data tidak ditemukan</td></tr>`;
 }
 
-/* PENGATURAN */
+function renderCategoryOptions() {
+  const options = categories.map((c) => `<option value="${c.id}">${esc(c.nama_kategori)}</option>`).join("");
+  ["#agendaKategori", "#filterKategori", "#reportKategori"].forEach((selector) => {
+    const el = $(selector);
+    if (!el) return;
+    const current = el.value;
+    const first = selector === "#agendaKategori" ? '<option value="">Pilih kategori</option>' : '<option value="">Semua kategori</option>';
+    el.innerHTML = first + options;
+    if (current) el.value = current;
+  });
+  const picOptions = members.filter((m) => m.status === "Aktif").map((m) => `<option value="${m.id}">${esc(m.nama)}</option>`).join("");
+  const pic = $("#agendaPic");
+  if (pic) pic.innerHTML = '<option value="">Pilih PIC</option>' + picOptions;
+  const filterPic = $("#filterPic");
+  if (filterPic) {
+    const current = filterPic.value;
+    filterPic.innerHTML = '<option value="">Semua PIC</option>' + picOptions;
+    filterPic.value = current;
+  }
+  const participantSelect = $("#participantMember");
+  if (participantSelect) participantSelect.innerHTML = members.filter((m) => m.status === "Aktif").map((m) => `<option value="${m.id}">${esc(m.nama)} (${esc(m.nim)})</option>`).join("");
+}
 
-document.getElementById("formPengaturan").addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (!penggunaAktif) return;
+function renderCategoriesTable() {
+  $("#category-rows").innerHTML = categories.length ? categories.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.nama_kategori)}</td><td class="act-btns"><button class="btn-category-action btn-edit" data-edit-category="${c.id}">Ubah</button><button class="btn-category-action btn-cross" data-del-category="${c.id}">Hapus</button></td></tr>`).join("") : '<tr><td colspan="3" class="empty-row">Belum ada kategori</td></tr>';
+}
 
-    const namaBaru = document.getElementById("pengaturanNama").value.trim();
+function openAgendaModal(a = null) {
+  editingAgendaId = a ? a.id : null;
+  const f = $("#agendaForm");
+  f.reset();
+  $("#agendaError").textContent = "";
+  $("#agendaModalTitle").textContent = a ? "Ubah Agenda" : "Tambah Agenda";
+  if (a) {
+    f.nama_kegiatan.value = a.nama_kegiatan;
+    f.tanggal.value = a.tanggal;
+    f.jam_mulai.value = hhmm(a.jam_mulai);
+    f.jam_selesai.value = hhmm(a.jam_selesai);
+    f.lokasi.value = a.lokasi;
+    f.kategori_id.value = a.kategori_id || "";
+    f.pic_id.value = a.pic_id || "";
+    f.deskripsi.value = a.deskripsi || "";
+    f.status.value = a.status;
+  }
+  $("#modal-agenda").classList.add("open");
+}
 
-    if (!namaBaru) {
-        alert("Nama pengguna tidak boleh kosong.");
-        return;
+function openCategoryModal(category = null) {
+  editingCategoryId = category ? category.id : null;
+  const form = $("#categoryForm");
+  form.reset();
+  $("#categoryError").textContent = "";
+  $("#categoryModalTitle").textContent = category ? "Ubah Kategori" : "Tambah Kategori";
+  if (category) form.nama_kategori.value = category.nama_kategori;
+  $("#modal-kategori").classList.add("open");
+}
+
+async function openParticipants(agenda) {
+  adminParticipantsAgendaId = agenda.id;
+  $("#participantsTitle").textContent = `Peserta: ${agenda.nama_kegiatan}`;
+  const list = await api(`pendaftaran.php?agenda_id=${agenda.id}`);
+  const registered = new Set(list.map((p) => String(p.user_id)));
+  $("#participantMember").innerHTML = members.filter((m) => m.status === "Aktif" && !registered.has(String(m.id))).map((m) => `<option value="${m.id}">${esc(m.nama)} (${esc(m.nim)})</option>`).join("");
+  $("#participant-rows").innerHTML = list.length ? list.map((p) => `<tr><td>${esc(p.nama)}</td><td>${esc(p.nim)}</td><td><select data-attendance="${p.id}"><option ${p.kehadiran === "Belum" ? "selected" : ""}>Belum</option><option ${p.kehadiran === "Hadir" ? "selected" : ""}>Hadir</option><option ${p.kehadiran === "Tidak Hadir" ? "selected" : ""}>Tidak Hadir</option></select></td><td><button class="btn-cross" data-remove-participant="${p.id}" title="Hapus peserta">Hapus</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty-row">Belum ada peserta</td></tr>';
+  $("#modal-peserta").classList.add("open");
+}
+
+async function renderReport() {
+  const params = new URLSearchParams();
+  if ($("#reportFrom").value) params.set("dari", $("#reportFrom").value);
+  if ($("#reportTo").value) params.set("sampai", $("#reportTo").value);
+  if ($("#reportKategori").value) params.set("kategori_id", $("#reportKategori").value);
+  if ($("#reportStatus").value) params.set("status", $("#reportStatus").value);
+  const rows = await api(`laporan.php?${params}`);
+  const totals = rows.reduce((t, r) => ({ events: t.events + 1, people: t.people + +r.jumlah_peserta, attended: t.attended + +r.jumlah_hadir }), { events: 0, people: 0, attended: 0 });
+  $("#reportSummary").innerHTML = `<div class="report-stat"><b>${totals.events}</b><span>Jumlah kegiatan</span></div><div class="report-stat"><b>${totals.people}</b><span>Jumlah peserta</span></div><div class="report-stat"><b>${totals.attended}</b><span>Peserta hadir</span></div>`;
+  const groupBy = (keyFn) => {
+    const groups = new Map();
+    rows.forEach((r) => {
+      const key = keyFn(r);
+      const value = groups.get(key) || { kegiatan: 0, peserta: 0, hadir: 0 };
+      value.kegiatan += 1; value.peserta += +r.jumlah_peserta; value.hadir += +r.jumlah_hadir;
+      groups.set(key, value);
+    });
+    return [...groups.entries()];
+  };
+  const bulan = groupBy((r) => { const [y, m] = r.tanggal.split("-"); return `${BULAN[+m - 1]} ${y}`; });
+  const kategori = groupBy((r) => r.nama_kategori);
+  const breakdownTable = (title, groups) => `<div class="card-table"><h2>${title}</h2><table><thead><tr><th>Kelompok</th><th>Kegiatan</th><th>Peserta</th><th>Hadir</th></tr></thead><tbody>${groups.length ? groups.map(([name, v]) => `<tr><td>${esc(name)}</td><td>${v.kegiatan}</td><td>${v.peserta}</td><td>${v.hadir}</td></tr>`).join("") : '<tr><td colspan="4" class="empty-row">Data tidak ditemukan</td></tr>'}</tbody></table></div>`;
+  $("#reportBreakdown").innerHTML = breakdownTable("Rekap per Bulan", bulan) + breakdownTable("Rekap per Kategori", kategori);
+  $("#report-rows").innerHTML = rows.length ? rows.map((r) => `<tr><td>${esc(r.nama_kegiatan)}</td><td>${tglPanjang(r.tanggal)}</td><td>${esc(r.nama_kategori)}</td><td>${esc(r.status)}</td><td>${r.jumlah_peserta}</td><td>${r.jumlah_hadir}</td><td>${r.jumlah_tidak_hadir}</td></tr>`).join("") : '<tr><td colspan="7" class="empty-row">Data tidak ditemukan</td></tr>';
+}
+
+$("#agendaForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    await api(editingAgendaId ? `agenda.php?id=${editingAgendaId}` : "agenda.php", {
+      method: editingAgendaId ? "PUT" : "POST",
+      data,
+    });
+    closeModals();
+    await refreshAll();
+    notify(editingAgendaId ? "Agenda berhasil diperbarui." : "Agenda berhasil ditambahkan.");
+  } catch (err) {
+    $("#agendaError").textContent = err.message;
+  }
+});
+
+$("#categoryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    await api(editingCategoryId ? `kategori.php?id=${editingCategoryId}` : "kategori.php", { method: editingCategoryId ? "PUT" : "POST", data });
+    closeModals();
+    await refreshAll();
+    notify(editingCategoryId ? "Kategori berhasil diperbarui." : "Kategori berhasil ditambahkan.");
+  } catch (err) { $("#categoryError").textContent = err.message; }
+});
+
+$("#participantForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!e.target.user_id.value) return;
+  try {
+    await api("pendaftaran.php", { method: "POST", data: { agenda_id: adminParticipantsAgendaId, user_id: e.target.user_id.value } });
+    notify("Peserta berhasil ditambahkan.");
+    await refreshAll();
+    await openParticipants(agendas.find((a) => a.id == adminParticipantsAgendaId));
+  } catch (err) { alert(err.message); }
+});
+
+/* ---------- ADMIN: Anggota (CRUD) ---------- */
+function renderMembersTable(filter = "") {
+  const status = $("#filterMemberStatus")?.value || "";
+  const rows = members.filter((m) => [m.nama, m.nim, m.jabatan, m.email].some((v) => String(v || "").toLowerCase().includes(filter.toLowerCase())) && (!status || m.status === status));
+  $("#member-rows").innerHTML = rows.length
+    ? rows
+        .map(
+          (m, i) => `<tr>
+        <td><b>${i + 1}.</b></td>
+        <td>${esc(m.nama)}</td>
+        <td>${esc(m.nim)}</td>
+        <td>${esc(m.jabatan)}</td>
+        <td>${esc(m.status)}</td>
+        <td class="act-btns">
+          <button class="btn-edit" data-edit-member="${m.id}" title="Ubah">✎</button>
+          <button class="btn-cross" data-del-member="${m.id}" title="Hapus">✕</button>
+        </td>
+      </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="6" class="empty-row">Data tidak ditemukan</td></tr>`;
+}
+
+function openMemberModal(m = null) {
+  editingMemberId = m ? m.id : null;
+  const f = $("#memberForm");
+  f.reset();
+  $("#memberError").textContent = "";
+  $("#memberModalTitle").textContent = m ? "Ubah Anggota" : "Tambah Anggota";
+  f.password.placeholder = m ? "(kosong = tidak diubah)" : "(kosong = sama dengan NIM)";
+  if (m) {
+    f.nama.value = m.nama;
+    f.nim.value = m.nim || "";
+    f.jabatan.value = m.jabatan || "";
+    f.email.value = m.email || "";
+    f.telepon.value = m.telepon || "";
+    f.username.value = m.username;
+    f.status.value = m.status;
+  }
+  $("#modal-anggota").classList.add("open");
+}
+
+$("#memberForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  if (!/^[0-9]{10,}$/.test((data.telepon || "").trim())) {
+    $("#memberError").textContent = "Nomor telepon harus berupa minimal 10 angka";
+    return;
+  }
+  try {
+    await api(editingMemberId ? `anggota.php?id=${editingMemberId}` : "anggota.php", {
+      method: editingMemberId ? "PUT" : "POST",
+      data,
+    });
+    closeModals();
+    await refreshAll();
+    notify(editingMemberId ? "Anggota berhasil diperbarui." : "Anggota berhasil ditambahkan.");
+  } catch (err) {
+    $("#memberError").textContent = err.message;
+  }
+});
+
+function closeModals() {
+  document.querySelectorAll(".modal-overlay").forEach((m) => m.classList.remove("open"));
+}
+
+/* ---------- USER: Dashboard ---------- */
+function agendaCard(a, wide = false) {
+  const p = tglParts(a.tanggal);
+  return `<div class="agenda-card ${wide ? "wide" : ""}">
+    <div class="agenda-cal"><span>${p.d}</span><small>${p.bln}</small></div>
+    <div class="agenda-info">
+      <h3>${esc(a.nama_kegiatan)}</h3>
+      <p>${esc(a.nama_kategori || "Tanpa kategori")} · PIC: ${esc(a.nama_pic || "-")}</p>
+      <p>Status: ${esc(a.status)}</p>
+      <p>🕒 ${jam(a)}</p>
+      <p>📍 ${esc(a.lokasi)}</p>
+    </div>
+    <button class="btn-detail" data-agenda-detail="${a.id}">Lihat Detail</button>
+  </div>`;
+}
+
+function renderUserHome() {
+  $("#userGreeting").textContent = `Halo, ${currentUser.nama} 👋`;
+  const list = upcoming();
+  const next = list[0];
+
+  $("#ustat-total").textContent = agendas.length;
+  $("#ustat-saya").textContent = agendas.filter((a) => +a.terdaftar === 1).length;
+  $("#ustat-dekat").textContent = list.length ? 1 : 0;
+
+  $("#user-nearest").innerHTML = next ? agendaCard(next, true) : `<p class="muted">Belum ada agenda mendatang.</p>`;
+  const others = agendas.filter((a) => ["Aktif", "Direncanakan", "Berlangsung"].includes(a.status) && a.tanggal >= todayISO() && (!next || a.id !== next.id));
+  $("#user-others").innerHTML = others.length ? others.map((a) => agendaCard(a)).join("") : `<p class="muted">Tidak ada agenda lain.</p>`;
+}
+
+/* ---------- USER: Profil & Detail agenda ---------- */
+function renderProfile() {
+  $("#pf-nama").textContent = currentUser.nama;
+  $("#pf-nim").textContent = currentUser.nim || "-";
+  $("#pf-email").textContent = `📧 ${currentUser.email || "-"}`;
+  $("#pf-telp").textContent = `📞 ${currentUser.telepon || "-"}`;
+}
+
+function renderAgendaDetail() {
+  const a = agendas.find((x) => x.id == selectedAgendaId);
+  if (!a) {
+    $("#dashboardAgendaDetail").hidden = true;
+    $("#dashboard-agenda-detail").innerHTML = "";
+    return;
+  }
+  const done = +a.terdaftar === 1;
+  const canJoin = ["Aktif", "Direncanakan", "Berlangsung"].includes(a.status);
+  $("#dashboardAgendaDetail").hidden = false;
+  $("#dashboard-agenda-detail").innerHTML = `
+    <div class="agenda-image-placeholder"><p>🖼️ Foto agenda</p></div>
+    <h3 class="detail-agenda-title">${esc(a.nama_kegiatan)}</h3>
+    <div class="detail-meta-list">
+      <p>📅 ${tglPanjang(a.tanggal)}</p>
+      <p>🕒 ${jam(a)}</p>
+      <p>📍 ${esc(a.lokasi)}</p>
+    </div>
+    <p>Kategori: ${esc(a.nama_kategori || "Tanpa kategori")}</p>
+    <p>PIC: ${esc(a.nama_pic || "-")}</p>
+    <p>Status: ${esc(a.status)}</p>
+    <h4>Deskripsi</h4>
+    <p class="detail-desc">${esc(a.deskripsi)}</p>
+    ${canJoin ? `<button id="daftarBtn" class="btn-submit-action ${done ? "done" : ""}" data-agenda="${a.id}">${done ? "Terdaftar ✓ (klik untuk batal)" : "Daftar"}</button>` : `<p class="muted">Pendaftaran sudah ditutup.</p>`}`;
+}
+
+/* ---------- Login / Logout ---------- */
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#loginError").style.color = "";
+  $("#loginError").textContent = "";
+  try {
+    currentUser = await api("login.php", {
+      method: "POST",
+      data: { username: $("#username").value, password: $("#password").value },
+    });
+    role = currentUser.role;
+    selectedAgendaId = null;
+
+    $("#login-page").style.display = "none";
+    $("#main-app").style.display = "flex";
+
+    renderMenu();
+    await refreshAll();
+    showSubView(role === "admin" ? "admin-home" : "user-home");
+  } catch (err) {
+    $("#loginError").textContent = err.message;
+  }
+});
+
+$("#logoutBtn").addEventListener("click", (e) => {
+  e.preventDefault();
+  currentUser = null;
+  members = [];
+  agendas = [];
+  $("#main-app").style.display = "none";
+  $("#login-page").style.display = "flex";
+  $("#loginForm").reset();
+  showAuth("login");
+});
+
+/* ---------- Daftar akun ---------- */
+function showAuth(mode) {
+  $("#loginForm").style.display = mode === "login" ? "" : "none";
+  $("#registerForm").style.display = mode === "register" ? "" : "none";
+  $("#forgotForm").style.display = mode === "forgot" ? "" : "none";
+  $("#loginError").textContent = "";
+  $("#registerError").textContent = "";
+  $("#forgotError").textContent = "";
+}
+$("#showRegister").addEventListener("click", (e) => { e.preventDefault(); showAuth("register"); });
+$("#showForgot").addEventListener("click", (e) => { e.preventDefault(); showAuth("forgot"); });
+$("#backToLogin").addEventListener("click", (e) => { e.preventDefault(); showAuth("login"); });
+$("#showLogin").addEventListener("click", (e) => { e.preventDefault(); showAuth("login"); });
+
+$("#registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  if (data.nim.trim().length < 10) {
+    $("#registerError").textContent = "NIM minimal 10 karakter";
+    return;
+  }
+  if (data.email.trim() && !data.email.includes("@")) {
+    $("#registerError").textContent = "Email harus mengandung tanda @";
+    return;
+  }
+  if (!/^[0-9]{10,}$/.test(data.telepon.trim())) {
+    $("#registerError").textContent = "Nomor telepon harus berupa minimal 10 angka";
+    return;
+  }
+
+
+  if (data.password !== data.password2) {
+    $("#registerError").textContent = "Konfirmasi password tidak sama";
+    return;
+  }
+  delete data.password2;
+  try {
+    await api("register.php", { method: "POST", data });
+    e.target.reset();
+    showAuth("login");
+    $("#username").value = data.username;
+    $("#loginError").style.color = "#2ecc71";
+    $("#loginError").textContent = "Akun berhasil dibuat. Silakan masuk.";
+  } catch (err) {
+    $("#registerError").textContent = err.message;
+  }
+});
+
+/* ---------- Lupa password ---------- */
+$("#forgotForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  if (!data.verifikasi.includes("@") && data.verifikasi.trim().length < 10) {
+    $("#forgotError").textContent = "NIM minimal 10 karakter atau gunakan email yang mengandung @";
+    return;
+  }
+  if (data.password !== data.password2) {
+    $("#forgotError").textContent = "Konfirmasi password tidak sama";
+    return;
+  }
+  delete data.password2;
+  try {
+    await api("lupa_password.php", { method: "POST", data });
+    const user = data.username;
+    e.target.reset();
+    showAuth("login");
+    $("#username").value = user;
+    $("#password").value = "";
+    $("#loginError").style.color = "#2ecc71";
+    $("#loginError").textContent = "Password berhasil diubah. Silakan masuk.";
+  } catch (err) {
+    $("#forgotError").textContent = err.message;
+  }
+});
+
+/* ---------- Klik global (navigasi + tombol aksi) ---------- */
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+
+  // tutup modal
+  if (t.matches("[data-close]") || t.classList.contains("modal-overlay")) return closeModals();
+
+  // navigasi
+  const detailButton = t.closest("[data-agenda-detail]");
+  if (detailButton) {
+    selectedAgendaId = detailButton.dataset.agendaDetail;
+    renderAgendaDetail();
+    showSubView("user-home");
+    $("#dashboardAgendaDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (t.id === "closeAgendaDetailBtn") {
+    selectedAgendaId = null;
+    $("#dashboardAgendaDetail").hidden = true;
+    return;
+  }
+  const nav = t.closest("[data-go]");
+  if (nav) {
+    e.preventDefault();
+    if (nav.dataset.agendaId) {
+      selectedAgendaId = nav.dataset.agendaId;
+      renderAgendaDetail();
+    }
+    return showSubView(nav.dataset.go);
+  }
+
+  try {
+    // --- Agenda ---
+    if (t.id === "addAgendaBtn") return openAgendaModal();
+    if (t.id === "addCategoryBtn") return openCategoryModal();
+    if (t.dataset.editCategory) return openCategoryModal(categories.find((c) => c.id == t.dataset.editCategory));
+    if (t.dataset.delCategory) {
+      const c = categories.find((x) => x.id == t.dataset.delCategory);
+      if (confirm(`Hapus kategori "${c.nama_kategori}"? Agenda terkait akan menjadi tanpa kategori.`)) {
+        await api(`kategori.php?id=${c.id}`, { method: "DELETE" });
+        await refreshAll();
+        notify("Kategori berhasil dihapus.");
+      }
+      return;
+    }
+    if (t.id === "runReportBtn") {
+      try {
+        await renderReport();
+        $("#reportSummary").hidden = true;
+        $("#reportBreakdown").hidden = true;
+        $("#reportBackBtn").hidden = false;
+        $("#admin-laporan").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) { alert(err.message); }
+      return;
+    }
+    if (t.id === "reportBackBtn") {
+      $("#reportSummary").hidden = false;
+      $("#reportBreakdown").hidden = false;
+      t.hidden = true;
+      $("#admin-laporan").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (t.dataset.participants) return openParticipants(agendas.find((a) => a.id == t.dataset.participants));
+    if (t.dataset.removeParticipant) {
+      if (confirm("Hapus peserta dari kegiatan ini?")) {
+        await api(`pendaftaran.php?id=${t.dataset.removeParticipant}`, { method: "DELETE" });
+        await refreshAll();
+        notify("Peserta berhasil dihapus.");
+        return openParticipants(agendas.find((a) => a.id == adminParticipantsAgendaId));
+      }
+      return;
+    }
+    if (t.dataset.editAgenda) return openAgendaModal(agendas.find((a) => a.id == t.dataset.editAgenda));
+    if (t.dataset.delAgenda) {
+      const a = agendas.find((x) => x.id == t.dataset.delAgenda);
+      if (confirm(`Hapus agenda "${a.nama_kegiatan}"?`)) {
+        await api(`agenda.php?id=${a.id}`, { method: "DELETE" });
+        await refreshAll();
+        notify("Agenda berhasil dihapus.");
+      }
+      return;
     }
 
-    penggunaAktif.nama = namaBaru;
+    // --- Anggota ---
+    if (t.id === "addMemberBtn") return openMemberModal();
+    if (t.dataset.editMember) return openMemberModal(members.find((m) => m.id == t.dataset.editMember));
+    if (t.dataset.delMember) {
+      const m = members.find((x) => x.id == t.dataset.delMember);
+      if (confirm(`Hapus anggota "${m.nama}"?`)) {
+        await api(`anggota.php?id=${m.id}`, { method: "DELETE" });
+        await refreshAll();
+        notify("Anggota berhasil dihapus.");
+      }
+      return;
+    }
 
-    document.getElementById("namaTampilan").textContent = namaBaru;
-    document.getElementById("namaHeader").textContent = namaBaru;
-    document.getElementById("inisialPengguna").textContent =
-        namaBaru.charAt(0).toUpperCase();
-
-    alert("Pengaturan profil berhasil diperbarui.");
+    // --- Daftar / batal daftar agenda ---
+    if (t.id === "daftarBtn") {
+      const agendaId = t.dataset.agenda;
+      const a = agendas.find((x) => x.id == agendaId);
+      if (+a.terdaftar === 1) {
+        await api(`pendaftaran.php?agenda_id=${agendaId}&user_id=${currentUser.id}`, { method: "DELETE" });
+      } else {
+        await api("pendaftaran.php", { method: "POST", data: { agenda_id: agendaId, user_id: currentUser.id } });
+      }
+      await refreshAll();
+      notify(+a.terdaftar === 1 ? "Pendaftaran dibatalkan." : "Berhasil mendaftar ke agenda.");
+    }
+  } catch (err) {
+    alert(err.message);
+  }
 });
+
+document.addEventListener("change", async (e) => {
+  const select = e.target.closest("[data-attendance]");
+  if (!select) return;
+  try {
+    await api(`pendaftaran.php?id=${select.dataset.attendance}`, { method: "PUT", data: { kehadiran: select.value } });
+    await refreshAll();
+    notify("Kehadiran berhasil diperbarui.");
+  } catch (err) { alert(err.message); }
+});
+
+/* ---------- Pencarian ---------- */
+$("#q").addEventListener("input", (e) => renderMembersTable(e.target.value));
+$("#filterMemberStatus").addEventListener("change", () => renderMembersTable($("#q").value));
+$("#qAgenda").addEventListener("input", (e) => renderAgendaTable(e.target.value));
+$("#filterKategori").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
+$("#filterPic").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
+$("#filterStatus").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
+$("#filterTanggal").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));

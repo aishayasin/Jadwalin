@@ -1,373 +1,254 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgendaKu - Agenda Organisasi Mahasiswa</title>
-    <link rel="stylesheet" href="halaman.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jadwalin</title>
+  <link rel="stylesheet" href="halaman.css?v=3">
 </head>
 <body>
 
-    <!-- HALAMAN LOGIN -->
-    <section id="halamanLogin" class="halaman-login">
-        <div class="panel-login-kiri">
-            <div class="logo-login">JADWALIN</div>
-            
-<div class="logo-aplikasi">
-    <img src="LOGOJADWALIN.jpeg" alt="Logo JADWALIN">
+<!-- ================= LOGIN & DAFTAR ================= -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo"><img src="logojadwalin.png" alt="Logo Jadwalin" width="80" height="80" style="display:block;width:80px;height:80px;max-width:80px;max-height:80px;object-fit:contain"></div>
+    <h2>Jadwalin</h2>
+
+    <form id="loginForm">
+      <div class="input-group"><input type="text" id="username" placeholder="Username" required></div>
+      <div class="input-group"><input type="password" id="password" placeholder="Password" required></div>
+      <a href="#" class="forgot-pass" id="showForgot">Lupa password?</a>
+      <p class="login-error" id="loginError"></p>
+      <button type="submit" class="btn-login">Login</button>
+      <p class="switch-auth">Belum punya akun? <a href="#" id="showRegister">Buat akun</a></p>
+    </form>
+
+    <form id="registerForm" style="display:none">
+      <div class="input-group"><input type="text" name="nama" placeholder="Nama lengkap" required></div>
+      <div class="input-group"><input type="text" name="nim" placeholder="NIM (minimal 10 karakter)" minlength="10" required></div>
+      <div class="input-group"><input type="email" name="email" placeholder="Email (opsional)"></div>
+      <div class="input-group"><input type="tel" name="telepon" placeholder="Nomor telepon (minimal 10 angka)" inputmode="numeric" pattern="[0-9]{10,}" minlength="10" required></div>
+      <div class="input-group"><input type="text" name="username" placeholder="Username" required></div>
+      <div class="input-group"><input type="password" name="password" placeholder="Password (min. 6 karakter)" required></div>
+      <div class="input-group"><input type="password" name="password2" placeholder="Ulangi password" required></div>
+      <p class="login-error" id="registerError"></p>
+      <button type="submit" class="btn-login">Buat Akun</button>
+      <p class="switch-auth">Sudah punya akun? <a href="#" id="showLogin">Masuk</a></p>
+    </form>
+
+    <form id="forgotForm" style="display:none">
+      <p class="muted" style="margin-bottom:14px;font-size:.9rem">Masukkan username dan NIM (atau email) yang terdaftar, lalu buat password baru.</p>
+      <div class="input-group"><input type="text" name="username" placeholder="Username" required></div>
+      <div class="input-group"><input type="text" name="verifikasi" placeholder="NIM atau email terdaftar" required></div>
+      <div class="input-group"><input type="password" name="password" placeholder="Password baru (min. 6 karakter)" required></div>
+      <div class="input-group"><input type="password" name="password2" placeholder="Ulangi password baru" required></div>
+      <p class="login-error" id="forgotError"></p>
+      <button type="submit" class="btn-login">Reset Password</button>
+      <p class="switch-auth"><a href="#" id="backToLogin">Kembali ke login</a></p>
+    </form>
+  </div>
 </div>
 
-            <div class="ilustrasi-login"></div>
-            <h2>Agenda Organisasi Mahasiswa</h2>
-            <p>Kelola kegiatan organisasi dengan lebih mudah, terstruktur, dan efisien.</p>
+<!-- ================= APLIKASI ================= -->
+<div class="app-container" id="main-app">
+  <aside class="sidebar">
+    <div class="brand"><img src="logojadwalin.png" alt="" class="brand-icon"> Jadwalin</div>
+    <div class="user">
+      <div class="avatar">👤</div>
+      <div><b id="uName"></b><small id="uSub"></small></div>
+    </div>
+    <nav id="menu"></nav>
+    <div class="bottom">
+      <a href="#" id="logoutBtn">🚪 Keluar</a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ADMIN: Dashboard -->
+    <section class="sub-view" id="admin-home">
+      <div class="top"><h1 class="bar-title">Dashboard</h1></div>
+      <div class="panel">
+        <div class="stats">
+          <div class="stat">📅 <span>Kegiatan Bulan Ini <b id="stat-agenda">0</b></span></div>
+          <div class="stat">👥 <span>Total Anggota <b id="stat-anggota">0</b></span></div>
+          <div class="stat">🕒 <span>Agenda Hari Ini <b id="stat-hariini">0</b></span></div>
         </div>
-
-        <div class="panel-login-kanan">
-            <div class="form-login">
-                <p class="label-atas">APLIKASI AGENDA ORGANISASI</p>
-                <h1>Selamat Datang!</h1>
-                <p>Silakan masuk untuk melanjutkan.</p>
-
-                <form id="formLogin">
-                    <label for="namaPengguna">Nama pengguna</label>
-                    <input type="text" id="namaPengguna"
-                           placeholder="Masukkan nama pengguna" required>
-
-                    <label for="kataSandi">Kata sandi</label>
-                    <input type="password" id="kataSandi"
-                           placeholder="Masukkan kata sandi" required>
-
-                    <label for="jenisAkun">Masuk sebagai</label>
-                    <select id="jenisAkun">
-                        <option value="admin">Admin</option>
-                        <option value="anggota">Anggota</option>
-                    </select>
-
-                    <button type="submit" class="tombol tombol-biru tombol-penuh">
-                        Masuk
-                    </button>
-
-                    <p id="pesanLogin" class="pesan"></p>
-                </form>
-
-                <small>Demo aplikasi AgendaKu</small>
-            </div>
+        <div class="soon">
+          <div class="soon-head"><h2>Agenda Terdekat</h2></div>
+          <div id="admin-soon"></div>
         </div>
+      </div>
     </section>
 
-    <!-- APLIKASI UTAMA -->
-    <div id="aplikasi" class="aplikasi tersembunyi">
+    <!-- ADMIN: Kelola Agenda -->
+    <section class="sub-view" id="admin-agenda">
+      <div class="top">
+        <h1 class="bar-title">Kelola Agenda</h1>
+        <button class="btn-add" id="addAgendaBtn">+ Tambah Agenda</button>
+      </div>
+      <div class="feature-filters">
+        <input id="qAgenda" placeholder="Cari nama kegiatan...">
+        <select id="filterKategori"><option value="">Semua kategori</option></select>
+        <select id="filterPic"><option value="">Semua PIC</option></select>
+        <select id="filterStatus"><option value="">Semua status</option><option>Direncanakan</option><option>Berlangsung</option><option>Selesai</option><option>Batal</option></select>
+        <input type="date" id="filterTanggal" aria-label="Filter tanggal">
+      </div>
+      <div class="card-table">
+        <table>
+          <thead><tr><th>No</th><th>Nama Kegiatan</th><th>Tanggal</th><th>Lokasi, kategori &amp; PIC</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="agenda-rows"></tbody>
+        </table>
+      </div>
+    </section>
 
-        <!-- MENU SAMPING -->
-        <aside class="sidebar">
-            <div class="logo"> AgendaKu</div>
+    <section class="sub-view" id="admin-kategori">
+      <div class="top"><h1 class="bar-title">Kategori Kegiatan</h1><button class="btn-add" id="addCategoryBtn">+ Tambah Kategori</button></div>
+      <div class="card-table"><table><thead><tr><th>No</th><th>Nama Kategori</th><th>Aksi</th></tr></thead><tbody id="category-rows"></tbody></table></div>
+    </section>
 
-            <div class="profil-samping">
-                <div class="avatar" id="inisialPengguna">A</div>
-                <div>
-                    <strong id="namaTampilan">Admin</strong>
-                    <p id="peranTampilan">Admin</p>
-                </div>
-            </div>
+    <section class="sub-view" id="admin-laporan">
+      <div class="top"><h1 class="bar-title">Laporan Kegiatan</h1><button class="report-back" id="reportBackBtn" type="button" aria-label="Kembali ke ringkasan laporan" title="Kembali ke ringkasan" hidden>&#8592;</button></div>
+      <div class="feature-filters report-filters">
+        <label>Dari <input type="date" id="reportFrom"></label><label>Sampai <input type="date" id="reportTo"></label>
+        <select id="reportKategori"><option value="">Semua kategori</option></select>
+        <select id="reportStatus"><option value="">Semua status</option><option>Direncanakan</option><option>Berlangsung</option><option>Selesai</option><option>Batal</option></select>
+        <button class="btn-add" id="runReportBtn">Tampilkan Rekap</button>
+      </div>
+      <div class="report-summary" id="reportSummary"></div>
+      <div class="report-breakdown" id="reportBreakdown"></div>
+      <div class="card-table report-table"><h2>Rekap per kegiatan dan peserta</h2><table><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Kategori</th><th>Status</th><th>Peserta</th><th>Hadir</th><th>Tidak Hadir</th></tr></thead><tbody id="report-rows"></tbody></table></div>
+    </section>
 
-            <nav id="menuNavigasi"></nav>
+    <!-- ADMIN: Kelola Anggota -->
+    <section class="sub-view" id="admin-anggota">
+      <div class="top">
+        <h1 class="bar-title">Kelola Anggota</h1>
+        <button class="btn-add" id="addMemberBtn">+ Tambah Anggota</button>
+      </div>
+      <div class="feature-filters"><input id="q" placeholder="Cari nama, NIM, jabatan..."><select id="filterMemberStatus"><option value="">Semua status</option><option>Aktif</option><option>Nonaktif</option></select></div>
+      <div class="card-table">
+        <table>
+          <thead><tr><th>No</th><th>Nama</th><th>NIM</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="member-rows"></tbody>
+        </table>
+      </div>
+    </section>
 
-            <button class="tombol-keluar" onclick="keluarAplikasi()">
-                ⇥ Keluar
-            </button>
-        </aside>
+    <!-- USER: Dashboard -->
+    <section class="sub-view" id="user-home">
+      <div class="top"><h1 id="userGreeting"></h1></div>
+      <div class="stats">
+        <div class="stat">📅 <span>Total Agenda <b id="ustat-total">0</b></span></div>
+        <div class="stat">✅ <span>Agenda Saya <b id="ustat-saya">0</b></span></div>
+        <div class="stat">⏰ <span>Terdekat <b id="ustat-dekat">0</b></span></div>
+      </div>
+      <div class="section-title-container"><h2>Agenda Terdekat</h2></div>
+      <div id="user-nearest"></div>
+      <div class="section-title-container"><h2>Agenda Lainnya</h2></div>
+      <div id="user-others"></div>
+      <section class="card-detail dashboard-agenda-detail" id="dashboardAgendaDetail" hidden>
+        <div class="detail-view-header"><h2>Detail Agenda</h2><button class="btn-detail-back" id="closeAgendaDetailBtn" type="button">&#8592; Kembali ke Dashboard</button></div>
+        <div id="dashboard-agenda-detail"></div>
+      </section>
+    </section>
 
-        <!-- KONTEN -->
-        <main class="konten">
-            <header class="header-atas">
-                <div>
-                    <p class="label-atas">APLIKASI AGENDA ORGANISASI MAHASISWA</p>
-                    <h1 id="judulHalaman">Dashboard</h1>
-                    <p id="deskripsiHalaman">Ringkasan informasi kegiatan organisasi.</p>
-                </div>
+    <!-- USER: Profil & Detail Agenda -->
+    <section class="sub-view" id="user-profil">
+      <div class="top"><h1 class="bar-title">Profil</h1></div>
+      <div class="profile-page">
+        <div class="card-profile">
+          <div class="profile-avatar">&#128100;</div>
+          <h3 id="pf-nama"></h3>
+          <span class="nim-tag" id="pf-nim"></span>
+          <div class="profile-meta">
+            <p id="pf-email"></p>
+            <p id="pf-telp"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 
-                <div class="info-pengguna">
-                    <span>●</span>
-                    <div>
-                        <strong id="namaHeader">Admin</strong>
-                        <p id="peranHeader">Administrator</p>
-                    </div>
-                </div>
-            </header>
+<!-- ================= MODAL AGENDA ================= -->
+<div class="modal-overlay" id="modal-agenda">
+  <div class="modal">
+    <h2 id="agendaModalTitle">Tambah Agenda</h2>
+    <form id="agendaForm">
+      <label>Nama Kegiatan</label>
+      <input type="text" name="nama_kegiatan" required>
+      <label>Tanggal</label>
+      <input type="date" name="tanggal" required>
+      <div class="row-2">
+        <div><label>Jam Mulai</label><input type="time" name="jam_mulai" required></div>
+        <div><label>Jam Selesai</label><input type="time" name="jam_selesai" required></div>
+      </div>
+      <label>Lokasi</label>
+      <input type="text" name="lokasi" required>
+      <div class="row-2">
+        <div><label>Kategori</label><select name="kategori_id" id="agendaKategori" required></select></div>
+        <div><label>Penanggung Jawab (PIC)</label><select name="pic_id" id="agendaPic" required></select></div>
+      </div>
+      <label>Deskripsi</label>
+      <textarea name="deskripsi"></textarea>
+      <label>Status</label>
+      <select name="status"><option>Direncanakan</option><option>Berlangsung</option><option>Selesai</option><option>Batal</option></select>
+      <p class="form-error" id="agendaError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-close>Batal</button>
+        <button type="submit" class="btn-add">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-            <!-- DASHBOARD -->
-            <section id="halamanDashboard" class="halaman-konten">
-                <h2>Ringkasan Kegiatan</h2>
-                <p class="teks-redup">Informasi terbaru agenda organisasi mahasiswa.</p>
+<!-- ================= MODAL ANGGOTA ================= -->
+<div class="modal-overlay" id="modal-anggota">
+  <div class="modal">
+    <h2 id="memberModalTitle">Tambah Anggota</h2>
+    <form id="memberForm">
+      <label>Nama</label>
+      <input type="text" name="nama" required>
+      <div class="row-2">
+        <div><label>NIM</label><input type="text" name="nim" minlength="10" required></div>
+        <div><label>Jabatan</label><input type="text" name="jabatan"></div>
+      </div>
+      <div class="row-2">
+        <div><label>Email (opsional)</label><input type="email" name="email"></div>
+        <div><label>Telepon</label><input type="tel" name="telepon" inputmode="numeric" pattern="[0-9]{10,}" minlength="10" title="Masukkan minimal 10 angka" required></div>
+      </div>
+      <div class="row-2">
+        <div><label>Username</label><input type="text" name="username" required></div>
+        <div><label>Password</label><input type="password" name="password"></div>
+      </div>
+      <label>Status</label>
+      <select name="status"><option>Aktif</option><option>Nonaktif</option></select>
+      <p class="form-error" id="memberError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-close>Batal</button>
+        <button type="submit" class="btn-add">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-                <div class="kartu-ringkasan">
-                    <div class="kartu angka-hijau">
-                        <span>Direncanakan</span>
-                        <h2 id="jumlahDirencanakan">0</h2>
-                    </div>
-                    <div class="kartu angka-jingga">
-                        <span>Berlangsung</span>
-                        <h2 id="jumlahBerlangsung">0</h2>
-                    </div>
-                    <div class="kartu angka-biru">
-                        <span>Selesai</span>
-                        <h2 id="jumlahSelesai">0</h2>
-                    </div>
-                    <div class="kartu angka-merah">
-                        <span>Batal</span>
-                        <h2 id="jumlahBatal">0</h2>
-                    </div>
-                </div>
+<div class="modal-overlay" id="modal-kategori">
+  <div class="modal"><h2 id="categoryModalTitle">Tambah Kategori</h2><form id="categoryForm">
+    <label>Nama Kategori</label><input type="text" name="nama_kategori" required maxlength="50">
+    <p class="form-error" id="categoryError"></p><div class="modal-actions"><button type="button" class="btn-cancel" data-close>Batal</button><button type="submit" class="btn-add">Simpan</button></div>
+  </form></div>
+</div>
 
-                <div class="kartu panel">
-                    <div class="judul-panel">
-                        <div>
-                            <h2>Kegiatan Organisasi</h2>
-                            <p class="teks-redup">Daftar agenda yang tersedia.</p>
-                        </div>
+<div class="modal-overlay" id="modal-peserta">
+  <div class="modal modal-wide"><h2 id="participantsTitle">Peserta Kegiatan</h2>
+    <form id="participantForm" class="participant-add"><label>Tambah anggota</label><select name="user_id" id="participantMember" required></select><button class="btn-add" type="submit">Tambahkan</button></form>
+    <div class="card-table"><table><thead><tr><th>Nama</th><th>NIM</th><th>Kehadiran</th><th>Aksi</th></tr></thead><tbody id="participant-rows"></tbody></table></div>
+    <div class="modal-actions"><button type="button" class="btn-cancel" data-close>Tutup</button></div>
+  </div>
+</div>
 
-                        <button class="tombol tombol-biru khusus-admin"
-                                onclick="bukaHalaman('kegiatan')">
-                            + Tambah Kegiatan
-                        </button>
-                    </div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-                    <div class="tabel-bungkus">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nama Kegiatan</th>
-                                    <th>Tanggal</th>
-                                    <th>Lokasi</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabelDashboard"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- KELOLA KEGIATAN -->
-            <section id="halamanKegiatan" class="halaman-konten tersembunyi">
-                <div class="kartu panel">
-                    <div class="judul-panel">
-                        <div>
-                            <h2>Daftar Kegiatan</h2>
-                            <p class="teks-redup">Kelola agenda organisasi mahasiswa.</p>
-                        </div>
-
-                        <button class="tombol tombol-biru"
-                                onclick="tampilkanFormKegiatan()">
-                            + Tambah Kegiatan
-                        </button>
-                    </div>
-
-                    <input type="text" id="cariKegiatan"
-                           placeholder="Cari nama kegiatan..."
-                           oninput="tampilkanKegiatan()">
-
-                    <div id="formKegiatan" class="form-data tersembunyi">
-                        <h3 id="judulFormKegiatan">Tambah Kegiatan</h3>
-
-                        <form id="formDataKegiatan">
-                            <input type="hidden" id="idKegiatan">
-
-                            <label>Nama kegiatan</label>
-                            <input type="text" id="namaKegiatan" required>
-
-                            <div class="dua-kolom">
-                                <div>
-                                    <label>Tanggal</label>
-                                    <input type="date" id="tanggalKegiatan" required>
-                                </div>
-                                <div>
-                                    <label>Waktu</label>
-                                    <input type="time" id="waktuKegiatan" required>
-                                </div>
-                            </div>
-
-                            <label>Lokasi</label>
-                            <input type="text" id="lokasiKegiatan" required>
-
-                            <label>Penanggung jawab</label>
-                            <input type="text" id="picKegiatan" required>
-
-                            <label>Status kegiatan</label>
-                            <select id="statusKegiatan">
-                                <option>Direncanakan</option>
-                                <option>Berlangsung</option>
-                                <option>Selesai</option>
-                                <option>Batal</option>
-                            </select>
-
-                            <label>Deskripsi</label>
-                            <textarea id="deskripsiKegiatan" rows="3"></textarea>
-
-                            <div class="aksi-form">
-                                <button type="button" class="tombol tombol-abu"
-                                        onclick="tutupFormKegiatan()">Batal</button>
-                                <button type="submit" class="tombol tombol-biru">
-                                    Simpan Kegiatan
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="tabel-bungkus">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nama Kegiatan</th>
-                                    <th>Tanggal</th>
-                                    <th>Lokasi</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabelKegiatan"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- KELOLA ANGGOTA -->
-            <section id="halamanAnggota" class="halaman-konten tersembunyi">
-                <div class="kartu panel">
-                    <div class="judul-panel">
-                        <div>
-                            <h2>Data Anggota</h2>
-                            <p class="teks-redup">Daftar anggota organisasi mahasiswa.</p>
-                        </div>
-                        <button class="tombol tombol-biru"
-                                onclick="tampilkanFormAnggota()">
-                            + Tambah Anggota
-                        </button>
-                    </div>
-
-                    <div id="formAnggota" class="form-data tersembunyi">
-                        <h3>Tambah Anggota</h3>
-                        <form id="formDataAnggota">
-                            <label>Nama anggota</label>
-                            <input type="text" id="namaAnggota" required>
-
-                            <label>Nomor induk mahasiswa</label>
-                            <input type="text" id="nimAnggota" required>
-
-                            <label>Jabatan</label>
-                            <input type="text" id="jabatanAnggota" required>
-
-                            <div class="aksi-form">
-                                <button type="button" class="tombol tombol-abu"
-                                        onclick="document.getElementById('formAnggota').classList.add('tersembunyi')">
-                                    Batal
-                                </button>
-                                <button class="tombol tombol-biru" type="submit">
-                                    Simpan Anggota
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="tabel-bungkus">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nama</th>
-                                    <th>NIM</th>
-                                    <th>Jabatan</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabelAnggota"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- KALENDER -->
-            <section id="halamanKalender" class="halaman-konten tersembunyi">
-                <div class="kartu panel">
-                    <h2>Kalender Kegiatan</h2>
-                    <p class="teks-redup">Jadwal kegiatan berdasarkan tanggal.</p>
-                    <label>Pilih tanggal</label>
-                    <input type="date" id="filterTanggal" onchange="tampilkanKalender()">
-                    <div id="daftarKalender" class="daftar-kalender"></div>
-                </div>
-            </section>
-
-            <!-- LAPORAN -->
-            <section id="halamanLaporan" class="halaman-konten tersembunyi">
-                <div class="kartu-ringkasan">
-                    <div class="kartu angka-biru">
-                        <span>Total Kegiatan</span>
-                        <h2 id="totalLaporan">0</h2>
-                    </div>
-                    <div class="kartu angka-hijau">
-                        <span>Total Anggota</span>
-                        <h2 id="totalAnggotaLaporan">0</h2>
-                    </div>
-                    <div class="kartu angka-jingga">
-                        <span>Total Peserta</span>
-                        <h2 id="totalPeserta">0</h2>
-                    </div>
-                    <div class="kartu angka-merah">
-                        <span>Kegiatan Batal</span>
-                        <h2 id="totalBatalLaporan">0</h2>
-                    </div>
-                </div>
-
-                <div class="kartu panel">
-                    <h2>Laporan Kegiatan</h2>
-                    <p class="teks-redup">Rekap kegiatan berdasarkan status.</p>
-
-                    <div class="tabel-bungkus">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nama Kegiatan</th>
-                                    <th>Tanggal</th>
-                                    <th>Penanggung Jawab</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabelLaporan"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- PENGATURAN -->
-            <section id="halamanPengaturan" class="halaman-konten tersembunyi">
-                <div class="kartu panel">
-                    <h2>Pengaturan Profil</h2>
-                    <p class="teks-redup">Atur informasi akun yang sedang digunakan.</p>
-
-                    <form id="formPengaturan">
-                        <label>Nama pengguna</label>
-                        <input type="text" id="pengaturanNama" required>
-
-                        <label>Peran akun</label>
-                        <input type="text" id="pengaturanPeran" disabled>
-
-                        <button class="tombol tombol-biru" type="submit">
-                            Simpan Perubahan
-                        </button>
-                    </form>
-
-                    <hr>
-                    <button class="tombol tombol-abu" onclick="keluarAplikasi()">
-                        Keluar dari Akun
-                    </button>
-                </div>
-            </section>
-
-            <footer>© 2026 AgendaKu — Aplikasi Agenda Organisasi Mahasiswa</footer>
-        </main>
-    </div>
-
-    <script src="halaman.js"></script>
+<script src="halaman.js?v=4"></script>
 </body>
 </html>
-
