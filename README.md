@@ -4,127 +4,107 @@
   <img src="logojadwalin.png" alt="Logo Jadwalin" width="110">
 </p>
 
-<h3 align="center">Aplikasi Pengelolaan Jadwal Kegiatan Organisasi</h3>
+<h3 align="center">Aplikasi untuk Mengatur Jadwal Kegiatan Organisasi</h3>
 
-Jadwalin adalah aplikasi web untuk membantu organisasi mengatur agenda kegiatan, mengelola anggota, mencatat pendaftaran dan kehadiran peserta, serta melihat laporan kegiatan dalam satu tempat.
+Jadwalin adalah aplikasi web sederhana untuk membantu organisasi mengatur kegiatan. Lewat aplikasi ini, admin bisa membuat agenda dan mengelola anggota. Anggota bisa melihat kegiatan, membuka detailnya, lalu mendaftar.
 
-## Fitur
+## Fitur Jadwalin
 
-### Admin
+### Untuk admin
 
-- Melihat ringkasan kegiatan, anggota, dan agenda hari ini di Dashboard.
-- Menambah, melihat, mengubah, menghapus, mencari, dan memfilter agenda.
-- Mengatur tanggal, waktu, lokasi, kategori, penanggung jawab (PIC), deskripsi, dan status kegiatan.
-- Mengelola data anggota dan status keanggotaannya.
-- Mengelola kategori kegiatan.
-- Melihat peserta yang terdaftar pada agenda dan mencatat kehadiran mereka.
-- Melihat laporan kegiatan berdasarkan rentang tanggal, kategori, dan status.
-- Melihat rekap jumlah kegiatan dan peserta per bulan, kategori, dan kegiatan.
+- Melihat ringkasan kegiatan, jumlah anggota, dan agenda hari ini.
+- Membuat dan mengatur agenda kegiatan.
+- Mengisi tanggal, jam, lokasi, kategori, PIC, deskripsi, dan status kegiatan.
+- Mengelola data anggota.
+- Membuat dan mengubah kategori kegiatan.
+- Melihat daftar peserta yang mendaftar.
+- Mencatat peserta yang hadir atau tidak hadir.
+- Melihat laporan kegiatan berdasarkan tanggal, kategori, dan status.
 
-### Anggota
+### Untuk anggota
 
 - Membuat akun dan masuk ke aplikasi.
-- Melihat agenda terdekat dan agenda lainnya di Dashboard.
-- Membuka detail agenda tanpa meninggalkan Dashboard.
-- Mendaftar atau membatalkan pendaftaran kegiatan yang masih menerima peserta.
+- Melihat agenda terdekat dan agenda lainnya.
+- Melihat detail kegiatan langsung dari Dashboard.
+- Mendaftar atau membatalkan pendaftaran kegiatan.
 - Melihat informasi profil.
-- Mengatur ulang kata sandi dengan verifikasi username dan NIM atau email yang terdaftar.
+- Mengatur ulang kata sandi menggunakan username dan NIM atau email yang terdaftar.
 
-## Teknologi
+## Teknologi yang dipakai
 
-- **Frontend:** HTML, CSS, dan JavaScript.
-- **Backend:** PHP dengan PDO untuk mengakses database.
-- **Database:** MySQL atau MariaDB.
-- **Server lokal:** XAMPP atau Laragon.
+- HTML, CSS, dan JavaScript untuk tampilan aplikasi.
+- PHP untuk menghubungkan aplikasi dengan database.
+- MySQL atau MariaDB untuk menyimpan data.
+- XAMPP atau Laragon untuk menjalankan aplikasi di komputer.
 
-Tidak diperlukan proses build frontend atau instalasi package Node.js.
+Aplikasi ini tidak perlu proses build dan tidak perlu install package Node.js.
 
-## Pratinjau
+## Preview
 
-[**Buka pratinjau Jadwalin**](https://aishayasin.github.io/Jadwalin/)
+Kamu bisa membuka [preview Jadwalin di GitHub Pages](https://aishayasin.github.io/Jadwalin/).
 
-GitHub Pages hanya menyajikan file statis. Halaman login dapat dilihat, tetapi login, penyimpanan data, dan fitur lain yang memanggil PHP memerlukan server PHP dan database. Untuk mencoba aplikasi secara penuh, jalankan secara lokal mengikuti langkah di bawah.
+Di preview ini, halaman login dan tampilannya bisa dilihat. Fitur login, pendaftaran, dan data kegiatan belum bisa dipakai karena GitHub Pages tidak menjalankan PHP atau database. Kalau ingin mencoba semua fiturnya, jalankan aplikasi di komputer menggunakan XAMPP atau Laragon.
 
-## Menjalankan secara lokal
+## Cara menjalankan di komputer
 
-### Kebutuhan
+### Yang perlu disiapkan
 
-- XAMPP atau Laragon dengan Apache, PHP, dan MySQL/MariaDB.
-- Browser web modern.
+- XAMPP atau Laragon yang sudah memiliki Apache, PHP, dan MySQL/MariaDB.
+- Browser seperti Chrome, Edge, atau Firefox.
 
-### Langkah instalasi
+### Langkah-langkah
 
-1. Salin atau clone folder proyek ke direktori web server, misalnya `C:\xampp\htdocs\jadwalin`.
-2. Buka XAMPP Control Panel, lalu jalankan **Apache** dan **MySQL**.
-3. Buka phpMyAdmin di `http://localhost/phpmyadmin`.
-4. Pilih tab **Import**, pilih file `jadwalin.sql`, lalu jalankan import. File ini membuat database `jadwalin_db`, tabel, akun contoh, kategori, dan agenda contoh.
-5. Pastikan pengaturan database di `config.php` sesuai dengan server lokal. Setelan bawaan menggunakan host `localhost`, database `jadwalin_db`, user `root`, dan password kosong.
-6. Buka `http://localhost/jadwalin/halaman.html` di browser. Di Windows, file `Buka Jadwalin.bat` juga dapat digunakan untuk membuka alamat tersebut.
+1. Download atau clone repository ini ke folder web server. Contohnya `C:\xampp\htdocs\jadwalin`.
+2. Buka XAMPP, lalu nyalakan **Apache** dan **MySQL**.
+3. Buka `http://localhost/phpmyadmin`.
+4. Pilih menu **Import**, pilih file `jadwalin.sql`, lalu klik tombol untuk mulai mengimpor database.
+5. Pastikan database `jadwalin_db` sudah muncul di phpMyAdmin.
+6. Buka `config.php` kalau pengaturan MySQL di komputer kamu berbeda. Setelan awalnya memakai host `localhost`, database `jadwalin_db`, username `root`, dan password kosong.
+7. Buka `http://localhost/jadwalin/halaman.html` di browser.
 
-> Jika sudah memiliki database dari versi lama, gunakan `upgrade_fitur.sql` satu kali untuk menambahkan struktur fitur baru. Jangan jalankan file upgrade setelah membuat database baru dengan `jadwalin.sql`.
+Di Windows, kamu juga bisa menjalankan file `Buka Jadwalin.bat` untuk membuka halaman aplikasi.
 
-### Akun contoh
+> File `jadwalin.sql` dipakai untuk instalasi baru. Kalau kamu sudah punya database dari versi lama, jalankan `upgrade_fitur.sql` satu kali. Jangan jalankan file upgrade setelah mengimpor database baru.
 
-| Peran | Username | Password |
-| --- | --- | --- |
-| Admin | `admin` | `password` |
-| Anggota | `anggota` | `password` |
+## Akun contoh
 
-Akun tersebut hanya untuk instalasi contoh lokal. Ganti kata sandinya sebelum menggunakan data sendiri.
+Setelah mengimpor database, kamu bisa mencoba akun berikut:
 
-## Alur penggunaan
+- Admin: username `admin`, password `password`.
+- Anggota: username `anggota`, password `password`.
 
-1. Admin masuk dan menyiapkan kategori serta data anggota.
-2. Admin menambahkan agenda dan menentukan kategori, PIC, jadwal, lokasi, deskripsi, dan status.
-3. Anggota masuk untuk melihat agenda, membuka detail, lalu mendaftar.
-4. Admin membuka daftar peserta pada agenda dan memperbarui status kehadiran.
-5. Admin membuka menu **Laporan** untuk memfilter dan melihat rekap kegiatan.
+Akun ini hanya untuk mencoba aplikasi di komputer sendiri. Ganti password-nya kalau kamu mulai memakai data milikmu.
 
-## Struktur database
+## Cara memakai aplikasi
 
-Database `jadwalin_db` menggunakan empat tabel utama:
+1. Admin masuk ke aplikasi.
+2. Admin membuat kategori dan menambahkan data anggota jika diperlukan.
+3. Admin membuat agenda baru dan mengisi informasi kegiatannya.
+4. Anggota masuk, melihat agenda, lalu memilih kegiatan yang ingin diikuti.
+5. Admin membuka daftar peserta untuk mencatat kehadiran.
+6. Admin melihat menu **Laporan** untuk melihat ringkasan kegiatan.
 
-- `users` menyimpan akun admin dan anggota.
-- `kategori_kegiatan` menyimpan kategori agenda.
-- `agenda` menyimpan jadwal, lokasi, PIC, kategori, deskripsi, dan status kegiatan.
-- `pendaftaran` menghubungkan anggota dengan agenda dan menyimpan status kehadiran.
+## Database
 
-## API
+Jadwalin menyimpan data di database `jadwalin_db`. Di dalamnya ada beberapa tabel:
 
-Frontend mengirim permintaan ke endpoint PHP di folder yang sama dengan `halaman.html`.
+- `users` untuk menyimpan akun admin dan anggota.
+- `agenda` untuk menyimpan informasi kegiatan.
+- `kategori_kegiatan` untuk menyimpan kategori kegiatan.
+- `pendaftaran` untuk menyimpan pendaftaran anggota dan status kehadiran.
 
-| Endpoint | Fungsi |
-| --- | --- |
-| `login.php` | Memeriksa username dan kata sandi. |
-| `register.php` | Membuat akun anggota baru. |
-| `lupa_password.php` | Mengatur ulang kata sandi anggota. |
-| `anggota.php` | Membaca dan mengelola data anggota. |
-| `agenda.php` | Membaca dan mengelola agenda. |
-| `kategori.php` | Membaca dan mengelola kategori kegiatan. |
-| `pendaftaran.php` | Mengelola pendaftaran peserta dan kehadiran. |
-| `laporan.php` | Menghasilkan rekap kegiatan sesuai filter. |
+## File penting
 
-## Struktur proyek
+- `halaman.html`, `halaman.css`, dan `halaman.js` berisi tampilan dan interaksi aplikasi.
+- `logojadwalin.png` adalah logo yang dipakai di halaman.
+- `config.php` berisi pengaturan koneksi database.
+- `login.php`, `register.php`, dan `lupa_password.php` mengatur login, pendaftaran akun, dan reset password.
+- `agenda.php`, `anggota.php`, dan `kategori.php` mengatur data kegiatan, anggota, dan kategori.
+- `pendaftaran.php` mengatur peserta kegiatan dan kehadiran.
+- `laporan.php` menyiapkan data untuk halaman laporan.
+- `jadwalin.sql` berisi database awal dan beberapa data contoh.
+- `upgrade_fitur.sql` dipakai untuk memperbarui database dari versi lama.
 
-```text
-jadwalin/
-├── halaman.html          # Halaman login dan antarmuka aplikasi
-├── halaman.css           # Gaya tampilan
-├── halaman.js            # Navigasi, tampilan, dan permintaan API
-├── logojadwalin.png      # Logo aplikasi
-├── config.php            # Koneksi database dan helper API
-├── login.php             # Endpoint login
-├── register.php          # Endpoint pendaftaran akun
-├── lupa_password.php     # Endpoint reset kata sandi
-├── anggota.php           # Endpoint data anggota
-├── agenda.php            # Endpoint agenda
-├── kategori.php          # Endpoint kategori
-├── pendaftaran.php       # Endpoint peserta dan kehadiran
-├── laporan.php           # Endpoint laporan
-├── jadwalin.sql          # Skema database baru dan data contoh
-└── upgrade_fitur.sql     # Upgrade database versi lama
-```
+## Catatan
 
-## Catatan keamanan
-
-Jadwalin saat ini ditujukan untuk pembelajaran dan penggunaan lokal. Endpoint API belum menerapkan autentikasi sesi atau pembatasan akses admin di sisi server. Jangan gunakan aplikasi ini di hosting publik dengan data pribadi atau data organisasi sungguhan sebelum menambahkan perlindungan autentikasi dan otorisasi yang sesuai. Jangan memakai akun contoh untuk sistem produksi.
+Jadwalin saat ini cocok untuk belajar dan dicoba di komputer sendiri. Sebelum dipakai untuk data organisasi sungguhan atau dipasang di internet, aplikasinya perlu ditambah pengamanan akun dan pembatasan hak akses. Jangan gunakan password contoh untuk akun asli.
