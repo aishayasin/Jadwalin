@@ -23,6 +23,7 @@ const menus = {
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
 let currentUser = null;
+let isGuest = false;
 let role = "admin";
 let members = [];
 let agendas = [];
@@ -414,6 +415,11 @@ function renderAgendaDetail() {
   }
   const done = +a.terdaftar === 1;
   const canJoin = ["Aktif", "Direncanakan", "Berlangsung"].includes(a.status);
+  const registrationControl = isGuest
+    ? "<p class=\"muted\">Masuk sebagai anggota untuk mendaftar kegiatan.</p>"
+    : canJoin
+      ? `<button id="daftarBtn" class="btn-submit-action ${done ? "done" : ""}" data-agenda="${a.id}">${done ? "Terdaftar &#10003; (klik untuk batal)" : "Daftar"}</button>`
+      : "<p class=\"muted\">Pendaftaran sudah ditutup.</p>";
   $("#dashboardAgendaDetail").hidden = false;
   $("#dashboard-agenda-detail").innerHTML = `
     <div class="agenda-image-placeholder"><p>🖼️ Foto agenda</p></div>
@@ -428,10 +434,39 @@ function renderAgendaDetail() {
     <p>Status: ${esc(a.status)}</p>
     <h4>Deskripsi</h4>
     <p class="detail-desc">${esc(a.deskripsi)}</p>
-    ${canJoin ? `<button id="daftarBtn" class="btn-submit-action ${done ? "done" : ""}" data-agenda="${a.id}">${done ? "Terdaftar ✓ (klik untuk batal)" : "Daftar"}</button>` : `<p class="muted">Pendaftaran sudah ditutup.</p>`}`;
+    ${registrationControl}`;
 }
 
+function guestDate(daysFromToday) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysFromToday);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function enterGuestMode() {
+  isGuest = true;
+  role = "user";
+  currentUser = { id: 0, role: "user", nama: "Guest", nim: "Mode lihat saja", email: "", telepon: "" };
+  selectedAgendaId = null;
+  agendas = [
+    { id: "guest-1", nama_kegiatan: "Rapat Koordinasi", tanggal: guestDate(2), jam_mulai: "09:00:00", jam_selesai: "11:00:00", lokasi: "Ruang Rapat", deskripsi: "Rapat untuk membahas rencana kegiatan organisasi.", status: "Direncanakan", nama_kategori: "Rapat", nama_pic: "Tim Organisasi", jumlah_peserta: 8, terdaftar: 0 },
+    { id: "guest-2", nama_kegiatan: "Pelatihan Organisasi", tanggal: guestDate(5), jam_mulai: "08:00:00", jam_selesai: "12:00:00", lokasi: "Aula", deskripsi: "Pelatihan dasar organisasi untuk seluruh anggota.", status: "Direncanakan", nama_kategori: "Pelatihan", nama_pic: "Tim Acara", jumlah_peserta: 12, terdaftar: 0 },
+    { id: "guest-3", nama_kegiatan: "Bakti Sosial", tanggal: guestDate(10), jam_mulai: "08:00:00", jam_selesai: "12:00:00", lokasi: "Kampung Melati", deskripsi: "Kegiatan sosial bersama warga sekitar.", status: "Direncanakan", nama_kategori: "Sosial", nama_pic: "Tim Sosial", jumlah_peserta: 5, terdaftar: 0 },
+  ];
+  members = [];
+  categories = [];
+  $("#login-page").style.display = "none";
+  $("#main-app").style.display = "flex";
+  renderMenu();
+  renderAll();
+  showSubView("user-home");
+}
 /* ---------- Login / Logout ---------- */
+$("#guestLoginBtn").addEventListener("click", enterGuestMode);
+
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("#loginError").style.color = "";
@@ -441,6 +476,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       method: "POST",
       data: { username: $("#username").value, password: $("#password").value },
     });
+    isGuest = false;
     role = currentUser.role;
     selectedAgendaId = null;
 
@@ -458,6 +494,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
 $("#logoutBtn").addEventListener("click", (e) => {
   e.preventDefault();
   currentUser = null;
+  isGuest = false;
   members = [];
   agendas = [];
   $("#main-app").style.display = "none";
@@ -639,6 +676,7 @@ document.addEventListener("click", async (e) => {
 
     // --- Daftar / batal daftar agenda ---
     if (t.id === "daftarBtn") {
+      if (isGuest) { notify("Masuk sebagai anggota untuk mendaftar."); return; }
       const agendaId = t.dataset.agenda;
       const a = agendas.find((x) => x.id == agendaId);
       if (+a.terdaftar === 1) {

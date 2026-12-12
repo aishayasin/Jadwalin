@@ -18,7 +18,7 @@ Akun contoh setelah import database:
 - Admin: `admin` / `password`
 - Anggota: `anggota` / `password`
 
-Tidak perlu proses build atau install package Node.js. GitHub Pages hanya untuk melihat tampilan; login dan fitur yang memakai database perlu server PHP dan MySQL.
+Tidak perlu proses build atau install package Node.js. Di preview, pilih **Masuk sebagai Guest** untuk melihat Dashboard anggota dan contoh agenda. Guest hanya bisa melihat, belum bisa mendaftar. Untuk mencoba fitur dengan database, jalankan aplikasi di komputer menggunakan XAMPP atau Laragon.
 
 ## Catatan keamanan
 
