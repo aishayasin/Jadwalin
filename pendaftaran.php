@@ -41,7 +41,7 @@ try {
         else fail('ID peserta atau pasangan agenda_id dan user_id wajib diisi');
         out(['ok' => true]);
     }
-    fail('Method tidak didukung', 405);
+    fail('Metode permintaan tidak didukung', 405);
 } catch (PDOException $e) {
     fail('Kesalahan database', 500);
 }

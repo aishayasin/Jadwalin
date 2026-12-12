@@ -59,7 +59,7 @@ try {
             out(['ok' => true]);
 
         default:
-            fail('Method tidak didukung', 405);
+            fail('Metode permintaan tidak didukung', 405);
     }
 } catch (PDOException $e) {
     fail('Kesalahan database', 500);

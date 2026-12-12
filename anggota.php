@@ -65,9 +65,9 @@ try {
             out(['ok' => true]);
 
         default:
-            fail('Method tidak didukung', 405);
+            fail('Metode permintaan tidak didukung', 405);
     }
 } catch (PDOException $e) {
-    if ($e->getCode() === '23000') fail('Username atau NIM sudah dipakai', 409);
+    if ($e->getCode() === '23000') fail('Nama pengguna atau NIM sudah dipakai', 409);
     fail('Kesalahan database', 500);
 }

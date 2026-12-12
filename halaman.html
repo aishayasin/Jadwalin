@@ -15,37 +15,37 @@
     <h2>Jadwalin</h2>
 
     <form id="loginForm">
-      <div class="input-group"><input type="text" id="username" placeholder="Username" required></div>
-      <div class="input-group"><input type="password" id="password" placeholder="Password" required></div>
-      <a href="#" class="forgot-pass" id="showForgot">Lupa password?</a>
+      <div class="input-group"><input type="text" id="username" placeholder="Nama pengguna" required></div>
+      <div class="input-group"><input type="password" id="password" placeholder="Kata sandi" required></div>
+      <a href="#" class="forgot-pass" id="showForgot">Lupa kata sandi?</a>
       <p class="login-error" id="loginError"></p>
-      <button type="submit" class="btn-login">Login</button>
+      <button type="submit" class="btn-login">Masuk</button>
       <p class="switch-auth">Belum punya akun? <a href="#" id="showRegister">Buat akun</a></p>
-      <button type="button" class="btn-guest" id="guestLoginBtn">Masuk sebagai Guest</button>
+      <button type="button" class="btn-guest" id="guestLoginBtn">Masuk sebagai Tamu</button>
     </form>
 
     <form id="registerForm" style="display:none">
       <div class="input-group"><input type="text" name="nama" placeholder="Nama lengkap" required></div>
       <div class="input-group"><input type="text" name="nim" placeholder="NIM (minimal 10 karakter)" minlength="10" required></div>
-      <div class="input-group"><input type="email" name="email" placeholder="Email (opsional)"></div>
+      <div class="input-group"><input type="email" name="email" placeholder="Alamat surel (opsional)"></div>
       <div class="input-group"><input type="tel" name="telepon" placeholder="Nomor telepon (minimal 10 angka)" inputmode="numeric" pattern="[0-9]{10,}" minlength="10" required></div>
-      <div class="input-group"><input type="text" name="username" placeholder="Username" required></div>
-      <div class="input-group"><input type="password" name="password" placeholder="Password (min. 6 karakter)" required></div>
-      <div class="input-group"><input type="password" name="password2" placeholder="Ulangi password" required></div>
+      <div class="input-group"><input type="text" name="username" placeholder="Nama pengguna" required></div>
+      <div class="input-group"><input type="password" name="password" placeholder="Kata sandi (min. 6 karakter)" required></div>
+      <div class="input-group"><input type="password" name="password2" placeholder="Ulangi kata sandi" required></div>
       <p class="login-error" id="registerError"></p>
       <button type="submit" class="btn-login">Buat Akun</button>
       <p class="switch-auth">Sudah punya akun? <a href="#" id="showLogin">Masuk</a></p>
     </form>
 
     <form id="forgotForm" style="display:none">
-      <p class="muted" style="margin-bottom:14px;font-size:.9rem">Masukkan username dan NIM (atau email) yang terdaftar, lalu buat password baru.</p>
-      <div class="input-group"><input type="text" name="username" placeholder="Username" required></div>
-      <div class="input-group"><input type="text" name="verifikasi" placeholder="NIM atau email terdaftar" required></div>
-      <div class="input-group"><input type="password" name="password" placeholder="Password baru (min. 6 karakter)" required></div>
-      <div class="input-group"><input type="password" name="password2" placeholder="Ulangi password baru" required></div>
+      <p class="muted" style="margin-bottom:14px;font-size:.9rem">Masukkan nama pengguna dan NIM (atau alamat surel) yang terdaftar, lalu buat kata sandi baru.</p>
+      <div class="input-group"><input type="text" name="username" placeholder="Nama pengguna" required></div>
+      <div class="input-group"><input type="text" name="verifikasi" placeholder="NIM atau alamat surel terdaftar" required></div>
+      <div class="input-group"><input type="password" name="password" placeholder="Kata sandi baru (min. 6 karakter)" required></div>
+      <div class="input-group"><input type="password" name="password2" placeholder="Ulangi kata sandi baru" required></div>
       <p class="login-error" id="forgotError"></p>
-      <button type="submit" class="btn-login">Reset Password</button>
-      <p class="switch-auth"><a href="#" id="backToLogin">Kembali ke login</a></p>
+      <button type="submit" class="btn-login">Atur Ulang Kata Sandi</button>
+      <p class="switch-auth"><a href="#" id="backToLogin">Kembali ke halaman masuk</a></p>
     </form>
   </div>
 </div>
@@ -65,9 +65,9 @@
   </aside>
 
   <main>
-    <!-- ADMIN: Dashboard -->
+    <!-- ADMIN: Beranda -->
     <section class="sub-view" id="admin-home">
-      <div class="top"><h1 class="bar-title">Dashboard</h1></div>
+      <div class="top"><h1 class="bar-title">Beranda</h1></div>
       <div class="panel">
         <div class="stats">
           <div class="stat">📅 <span>Kegiatan Bulan Ini <b id="stat-agenda">0</b></span></div>
@@ -90,13 +90,13 @@
       <div class="feature-filters">
         <input id="qAgenda" placeholder="Cari nama kegiatan...">
         <select id="filterKategori"><option value="">Semua kategori</option></select>
-        <select id="filterPic"><option value="">Semua PIC</option></select>
+        <select id="filterPic"><option value="">Semua penanggung jawab</option></select>
         <select id="filterStatus"><option value="">Semua status</option><option>Direncanakan</option><option>Berlangsung</option><option>Selesai</option><option>Batal</option></select>
-        <input type="date" id="filterTanggal" aria-label="Filter tanggal">
+        <input type="date" id="filterTanggal" aria-label="Pilih tanggal">
       </div>
       <div class="card-table">
         <table>
-          <thead><tr><th>No</th><th>Nama Kegiatan</th><th>Tanggal</th><th>Lokasi, kategori &amp; PIC</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>No</th><th>Nama Kegiatan</th><th>Tanggal</th><th>Lokasi, kategori &amp; penanggung jawab</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="agenda-rows"></tbody>
         </table>
       </div>
@@ -135,7 +135,7 @@
       </div>
     </section>
 
-    <!-- USER: Dashboard -->
+    <!-- USER: Beranda -->
     <section class="sub-view" id="user-home">
       <div class="top"><h1 id="userGreeting"></h1></div>
       <div class="stats">
@@ -148,7 +148,7 @@
       <div class="section-title-container"><h2>Agenda Lainnya</h2></div>
       <div id="user-others"></div>
       <section class="card-detail dashboard-agenda-detail" id="dashboardAgendaDetail" hidden>
-        <div class="detail-view-header"><h2>Detail Agenda</h2><button class="btn-detail-back" id="closeAgendaDetailBtn" type="button">&#8592; Kembali ke Dashboard</button></div>
+        <div class="detail-view-header"><h2>Detail Agenda</h2><button class="btn-detail-back" id="closeAgendaDetailBtn" type="button">&#8592; Kembali ke Beranda</button></div>
         <div id="dashboard-agenda-detail"></div>
       </section>
     </section>
@@ -188,7 +188,7 @@
       <input type="text" name="lokasi" required>
       <div class="row-2">
         <div><label>Kategori</label><select name="kategori_id" id="agendaKategori" required></select></div>
-        <div><label>Penanggung Jawab (PIC)</label><select name="pic_id" id="agendaPic" required></select></div>
+        <div><label>Penanggung Jawab</label><select name="pic_id" id="agendaPic" required></select></div>
       </div>
       <label>Deskripsi</label>
       <textarea name="deskripsi"></textarea>
@@ -215,12 +215,12 @@
         <div><label>Jabatan</label><input type="text" name="jabatan"></div>
       </div>
       <div class="row-2">
-        <div><label>Email (opsional)</label><input type="email" name="email"></div>
+        <div><label>Alamat surel (opsional)</label><input type="email" name="email"></div>
         <div><label>Telepon</label><input type="tel" name="telepon" inputmode="numeric" pattern="[0-9]{10,}" minlength="10" title="Masukkan minimal 10 angka" required></div>
       </div>
       <div class="row-2">
-        <div><label>Username</label><input type="text" name="username" required></div>
-        <div><label>Password</label><input type="password" name="password"></div>
+        <div><label>Nama pengguna</label><input type="text" name="username" required></div>
+        <div><label>Kata sandi</label><input type="password" name="password"></div>
       </div>
       <label>Status</label>
       <select name="status"><option>Aktif</option><option>Nonaktif</option></select>
@@ -250,6 +250,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="halaman.js?v=5"></script>
+<script src="halaman.js?v=6"></script>
 </body>
 </html>

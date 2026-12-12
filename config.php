@@ -39,7 +39,7 @@ function validate_profile_fields(array $d, bool $nimRequired = false, bool $tele
     $telepon = trim((string)($d['telepon'] ?? ''));
     if ($nimRequired && $nim === '') fail('NIM wajib diisi');
     if ($nim !== '' && strlen($nim) < 10) fail('NIM minimal 10 karakter');
-    if ($email !== '' && strpos($email, '@') === false) fail('Email harus mengandung tanda @');
+    if ($email !== '' && strpos($email, '@') === false) fail('Alamat surel harus mengandung tanda @');
     if ($teleponRequired && $telepon === '') fail('Nomor telepon wajib diisi');
     if ($telepon !== '' && !preg_match('/^[0-9]{10,}$/', $telepon)) fail('Nomor telepon harus berupa minimal 10 angka');
 }

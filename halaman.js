@@ -8,14 +8,14 @@ const API_URL = ".";
 
 const menus = {
   admin: [
-    ["\u{1F3E0}", "Dashboard", "admin-home"],
+    ["\u{1F3E0}", "Beranda", "admin-home"],
     ["\u{1F4C5}", "Kelola Agenda", "admin-agenda"],
     ["\u{1F465}", "Kelola Anggota", "admin-anggota"],
     ["\u{1F3F7}\uFE0F", "Kategori", "admin-kategori"],
     ["\u{1F4CA}", "Laporan", "admin-laporan"],
   ],
   user: [
-    ["\u{1F3E0}", "Dashboard", "user-home"],
+    ["\u{1F3E0}", "Beranda", "user-home"],
     ["\u{1F464}", "Profil", "user-profil"],
   ],
 };
@@ -158,7 +158,7 @@ function renderAgendaTable(filter = "") {
         <td><b>${i + 1}.</b></td>
         <td>${esc(a.nama_kegiatan)}</td>
         <td>${tglPanjang(a.tanggal)}</td>
-        <td>${esc(a.lokasi)}<small class="table-sub">${esc(a.nama_kategori || "Tanpa kategori")} · PIC: ${esc(a.nama_pic || "-")}</small></td>
+        <td>${esc(a.lokasi)}<small class="table-sub">${esc(a.nama_kategori || "Tanpa kategori")} · Penanggung jawab: ${esc(a.nama_pic || "-")}</small></td>
         <td>${esc(a.status)}</td>
         <td class="act-btns">
           <button class="btn-people" data-participants="${a.id}" title="Kelola peserta">Peserta (${a.jumlah_peserta || 0})</button>
@@ -183,11 +183,11 @@ function renderCategoryOptions() {
   });
   const picOptions = members.filter((m) => m.status === "Aktif").map((m) => `<option value="${m.id}">${esc(m.nama)}</option>`).join("");
   const pic = $("#agendaPic");
-  if (pic) pic.innerHTML = '<option value="">Pilih PIC</option>' + picOptions;
+  if (pic) pic.innerHTML = '<option value="">Pilih penanggung jawab</option>' + picOptions;
   const filterPic = $("#filterPic");
   if (filterPic) {
     const current = filterPic.value;
-    filterPic.innerHTML = '<option value="">Semua PIC</option>' + picOptions;
+    filterPic.innerHTML = '<option value="">Semua penanggung jawab</option>' + picOptions;
     filterPic.value = current;
   }
   const participantSelect = $("#participantMember");
@@ -375,7 +375,7 @@ function agendaCard(a, wide = false) {
     <div class="agenda-cal"><span>${p.d}</span><small>${p.bln}</small></div>
     <div class="agenda-info">
       <h3>${esc(a.nama_kegiatan)}</h3>
-      <p>${esc(a.nama_kategori || "Tanpa kategori")} · PIC: ${esc(a.nama_pic || "-")}</p>
+      <p>${esc(a.nama_kategori || "Tanpa kategori")} · Penanggung jawab: ${esc(a.nama_pic || "-")}</p>
       <p>Status: ${esc(a.status)}</p>
       <p>🕒 ${jam(a)}</p>
       <p>📍 ${esc(a.lokasi)}</p>
@@ -430,7 +430,7 @@ function renderAgendaDetail() {
       <p>📍 ${esc(a.lokasi)}</p>
     </div>
     <p>Kategori: ${esc(a.nama_kategori || "Tanpa kategori")}</p>
-    <p>PIC: ${esc(a.nama_pic || "-")}</p>
+    <p>Penanggung jawab: ${esc(a.nama_pic || "-")}</p>
     <p>Status: ${esc(a.status)}</p>
     <h4>Deskripsi</h4>
     <p class="detail-desc">${esc(a.deskripsi)}</p>
@@ -449,7 +449,7 @@ function guestDate(daysFromToday) {
 function enterGuestMode() {
   isGuest = true;
   role = "user";
-  currentUser = { id: 0, role: "user", nama: "Guest", nim: "Mode lihat saja", email: "", telepon: "" };
+  currentUser = { id: 0, role: "user", nama: "Tamu", nim: "Mode lihat saja", email: "", telepon: "" };
   selectedAgendaId = null;
   agendas = [
     { id: "guest-1", nama_kegiatan: "Rapat Koordinasi", tanggal: guestDate(2), jam_mulai: "09:00:00", jam_selesai: "11:00:00", lokasi: "Ruang Rapat", deskripsi: "Rapat untuk membahas rencana kegiatan organisasi.", status: "Direncanakan", nama_kategori: "Rapat", nama_pic: "Tim Organisasi", jumlah_peserta: 8, terdaftar: 0 },
@@ -525,7 +525,7 @@ $("#registerForm").addEventListener("submit", async (e) => {
     return;
   }
   if (data.email.trim() && !data.email.includes("@")) {
-    $("#registerError").textContent = "Email harus mengandung tanda @";
+    $("#registerError").textContent = "Alamat surel harus mengandung tanda @";
     return;
   }
   if (!/^[0-9]{10,}$/.test(data.telepon.trim())) {
@@ -535,7 +535,7 @@ $("#registerForm").addEventListener("submit", async (e) => {
 
 
   if (data.password !== data.password2) {
-    $("#registerError").textContent = "Konfirmasi password tidak sama";
+    $("#registerError").textContent = "Konfirmasi kata sandi tidak sama";
     return;
   }
   delete data.password2;
@@ -556,11 +556,11 @@ $("#forgotForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
   if (!data.verifikasi.includes("@") && data.verifikasi.trim().length < 10) {
-    $("#forgotError").textContent = "NIM minimal 10 karakter atau gunakan email yang mengandung @";
+    $("#forgotError").textContent = "NIM minimal 10 karakter atau gunakan alamat surel yang mengandung @";
     return;
   }
   if (data.password !== data.password2) {
-    $("#forgotError").textContent = "Konfirmasi password tidak sama";
+    $("#forgotError").textContent = "Konfirmasi kata sandi tidak sama";
     return;
   }
   delete data.password2;
@@ -572,7 +572,7 @@ $("#forgotForm").addEventListener("submit", async (e) => {
     $("#username").value = user;
     $("#password").value = "";
     $("#loginError").style.color = "#2ecc71";
-    $("#loginError").textContent = "Password berhasil diubah. Silakan masuk.";
+    $("#loginError").textContent = "Kata sandi berhasil diubah. Silakan masuk.";
   } catch (err) {
     $("#forgotError").textContent = err.message;
   }

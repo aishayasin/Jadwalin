@@ -24,7 +24,7 @@ try {
         $pdo->prepare('DELETE FROM kategori_kegiatan WHERE id = ?')->execute([$id]);
         out(['ok' => true]);
     }
-    fail('Method tidak didukung', 405);
+    fail('Metode permintaan tidak didukung', 405);
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') fail('Nama kategori sudah dipakai', 409);
     fail('Kesalahan database', 500);
