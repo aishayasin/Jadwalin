@@ -438,7 +438,7 @@ function renderAgendaDetail() {
     <div class="agenda-image-placeholder"><p>🖼️ Foto agenda</p></div>
     <h3 class="detail-agenda-title">${esc(a.nama_kegiatan)}</h3>
     <div class="detail-meta-list">
-      <p>📅 ${tglPanjang(a.tanggal)}</p>
+      <p>${menuIcon("calendar")} ${tglPanjang(a.tanggal)}</p>
       <p>${menuIcon("clock")} ${jam(a)}</p>
       <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
     </div>
