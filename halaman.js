@@ -8,18 +8,31 @@ const API_URL = ".";
 
 const menus = {
   admin: [
-    ["\u{1F3E0}", "Beranda", "admin-home"],
-    ["\u{1F4C5}", "Kelola Agenda", "admin-agenda"],
-    ["\u{1F465}", "Kelola Anggota", "admin-anggota"],
-    ["\u{1F3F7}\uFE0F", "Kategori", "admin-kategori"],
-    ["\u{1F4CA}", "Laporan", "admin-laporan"],
+    ["home", "Beranda", "admin-home"],
+    ["calendar", "Kelola Agenda", "admin-agenda"],
+    ["users", "Kelola Anggota", "admin-anggota"],
+    ["tag", "Kategori", "admin-kategori"],
+    ["chart", "Laporan", "admin-laporan"],
   ],
   user: [
-    ["\u{1F3E0}", "Beranda", "user-home"],
-    ["\u{1F464}", "Profil", "user-profil"],
+    ["home", "Beranda", "user-home"],
+    ["user", "Profil", "user-profil"],
   ],
 };
 
+const menuIcons = {
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  chart: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h2m3 0h3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
+};
+
+const menuIcon = (name) => `<svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${menuIcons[name] || ""}</svg>`;
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
 let currentUser = null;
@@ -81,7 +94,7 @@ function showSubView(id) {
 
 function renderMenu() {
   $("#menu").innerHTML = menus[role]
-    .map(([i, t, id]) => `<a href="#" data-go="${id}"><span class="nav-icon">${i}</span> <span>${t}</span></a>`)
+    .map(([i, t, id]) => `<a href="#" data-go="${id}">${menuIcons[i] ? menuIcon(i) : `<span class="nav-emoji">${i}</span>`} <span>${t}</span></a>`)
     .join("");
   $("#uName").textContent = currentUser.nama;
   $("#uSub").textContent = role === "admin" ? currentUser.email || "" : currentUser.nim || "";
@@ -136,8 +149,8 @@ function renderAdminHome() {
         <div class="date">${tglParts(next.tanggal).d} <small>${tglParts(next.tanggal).bln}</small></div>
         <div class="details">
           <h3>${esc(next.nama_kegiatan)}</h3>
-          <p>🕒 ${jam(next)}</p>
-          <p>📍 ${esc(next.lokasi)}</p>
+          <p>${menuIcon("clock")} ${jam(next)}</p>
+          <p>${menuIcon("pin")} ${esc(next.lokasi)}</p>
         </div>
       </div>`
     : `<p class="muted">Belum ada agenda mendatang.</p>`;
@@ -377,8 +390,8 @@ function agendaCard(a, wide = false) {
       <h3>${esc(a.nama_kegiatan)}</h3>
       <p>${esc(a.nama_kategori || "Tanpa kategori")} · Penanggung jawab: ${esc(a.nama_pic || "-")}</p>
       <p>Status: ${esc(a.status)}</p>
-      <p>🕒 ${jam(a)}</p>
-      <p>📍 ${esc(a.lokasi)}</p>
+      <p>${menuIcon("clock")} ${jam(a)}</p>
+      <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
     </div>
     <button class="btn-detail" data-agenda-detail="${a.id}">Lihat Detail</button>
   </div>`;
@@ -426,8 +439,8 @@ function renderAgendaDetail() {
     <h3 class="detail-agenda-title">${esc(a.nama_kegiatan)}</h3>
     <div class="detail-meta-list">
       <p>📅 ${tglPanjang(a.tanggal)}</p>
-      <p>🕒 ${jam(a)}</p>
-      <p>📍 ${esc(a.lokasi)}</p>
+      <p>${menuIcon("clock")} ${jam(a)}</p>
+      <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
     </div>
     <p>Kategori: ${esc(a.nama_kategori || "Tanpa kategori")}</p>
     <p>Penanggung jawab: ${esc(a.nama_pic || "-")}</p>
@@ -491,6 +504,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
   }
 });
 
+$("#logoutBtn").innerHTML = `${menuIcon("logout")} <span>Keluar</span>`;
 $("#logoutBtn").addEventListener("click", (e) => {
   e.preventDefault();
   currentUser = null;
