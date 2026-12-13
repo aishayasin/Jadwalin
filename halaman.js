@@ -42,6 +42,7 @@ let members = [];
 let agendas = [];
 let categories = [];
 let adminHomePanel = "upcoming";
+let userHomePanel = "default";
 let selectedAgendaId = null;
 let adminParticipantsAgendaId = null;
 let editingMemberId = null;
@@ -421,20 +422,59 @@ function agendaCard(a, wide = false) {
   </div>`;
 }
 
+function userAgendaSoonItem(a) {
+  const date = tglParts(a.tanggal);
+  return `<button type="button" class="soon-item user-soon-item" data-agenda-detail="${a.id}" aria-label="Lihat detail ${esc(a.nama_kegiatan)}">
+    <div class="date">${date.d} <small>${date.bln}</small></div>
+    <div class="details">
+      <h3>${esc(a.nama_kegiatan)}</h3>
+      <p>${menuIcon("clock")} ${jam(a)}</p>
+      <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
+    </div>
+  </button>`;
+}
+
 function renderUserHome() {
   $("#userGreeting").textContent = `Halo, ${currentUser.nama} 👋`;
   const list = upcoming();
   const next = list[0];
+  const registered = agendas.filter((a) => +a.terdaftar === 1);
 
   $("#ustat-total").textContent = agendas.length;
-  $("#ustat-saya").textContent = agendas.filter((a) => +a.terdaftar === 1).length;
+  $("#ustat-saya").textContent = registered.length;
   $("#ustat-dekat").textContent = list.length ? 1 : 0;
+  document.querySelectorAll("[data-user-stat-action]").forEach((card) => {
+    card.setAttribute("aria-pressed", String(card.dataset.userStatAction === userHomePanel));
+  });
+
+  const panel = $("#userHomeStatPanel");
+  const defaultLists = $("#userHomeAgendaDefault");
+  panel.hidden = userHomePanel === "default";
+  defaultLists.hidden = userHomePanel !== "default";
+  if (userHomePanel !== "default") {
+    let title = "";
+    let items = [];
+    let emptyMessage = "Belum ada agenda.";
+    if (userHomePanel === "all") {
+      title = "Semua Agenda";
+      items = agendas;
+    } else if (userHomePanel === "mine") {
+      title = "Agenda Saya";
+      items = registered;
+      emptyMessage = isGuest ? "Mode tamu belum bisa mendaftar agenda." : "Kamu belum mengikuti agenda.";
+    } else {
+      title = "Agenda Terdekat";
+      items = next ? [next] : [];
+      emptyMessage = "Belum ada agenda mendatang.";
+    }
+    $("#userHomeStatTitle").textContent = title;
+    $("#userHomeStatResults").innerHTML = items.length ? items.map(userAgendaSoonItem).join("") : `<p class="muted">${emptyMessage}</p>`;
+  }
 
   $("#user-nearest").innerHTML = next ? agendaCard(next, true) : `<p class="muted">Belum ada agenda mendatang.</p>`;
   const others = agendas.filter((a) => ["Aktif", "Direncanakan", "Berlangsung"].includes(a.status) && a.tanggal >= todayISO() && (!next || a.id !== next.id));
   $("#user-others").innerHTML = others.length ? others.map((a) => agendaCard(a)).join("") : `<p class="muted">Tidak ada agenda lain.</p>`;
 }
-
 /* ---------- USER: Profil & Detail agenda ---------- */
 function renderProfile() {
   $("#pf-nama").textContent = currentUser.nama;
@@ -484,6 +524,7 @@ function guestDate(daysFromToday) {
 }
 
 function enterGuestMode() {
+  userHomePanel = "default";
   isGuest = true;
   role = "user";
   currentUser = { id: 0, role: "user", nama: "Tamu", nim: "Mode lihat saja", email: "", telepon: "" };
@@ -514,6 +555,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
       data: { username: $("#username").value, password: $("#password").value },
     });
     isGuest = false;
+    userHomePanel = "default";
     role = currentUser.role;
     selectedAgendaId = null;
 
@@ -643,6 +685,14 @@ document.addEventListener("click", async (e) => {
     adminHomePanel = adminHomePanel === statCard.dataset.statAction ? "upcoming" : statCard.dataset.statAction;
     renderAdminHome();
     showSubView("admin-home");
+    return;
+  }
+  const userStatCard = t.closest("[data-user-stat-action]");
+  if (userStatCard) {
+    e.preventDefault();
+    userHomePanel = userHomePanel === userStatCard.dataset.userStatAction ? "default" : userStatCard.dataset.userStatAction;
+    renderUserHome();
+    showSubView("user-home");
     return;
   }
   const nav = t.closest("[data-go]");

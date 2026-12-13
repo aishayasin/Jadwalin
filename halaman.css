@@ -288,3 +288,11 @@ td { padding: 14px 12px; }
 .soon-member .details h3 { margin: 0 0 4px; }
 .soon-member .details p { margin: 2px 0; color: #556270; }
 .stat-link[aria-pressed=true] { filter: brightness(.94); }
+
+.user-home-stat-panel { margin: 20px 0; }
+.user-home-stat-panel[hidden], #userHomeAgendaDefault[hidden] { display: none; }
+.user-soon-item { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.user-soon-item:hover h3 { text-decoration: underline; }
+.user-soon-item .details h3 { margin: 0 0 4px; }
+.user-soon-item .details p { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.user-soon-item .menu-icon { width: 16px; height: 16px; flex: 0 0 16px; color: #556270; margin: 0; }
