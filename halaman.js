@@ -435,7 +435,7 @@ function userAgendaSoonItem(a) {
 }
 
 function renderUserHome() {
-  $("#userGreeting").textContent = `Halo, ${currentUser.nama} 👋`;
+  $("#userGreeting").textContent = isGuest ? "Halo \u{1F44B}" : `Halo, ${currentUser.nama} \u{1F44B}`;
   const list = upcoming();
   const next = list[0];
   const registered = agendas.filter((a) => +a.terdaftar === 1);
