@@ -108,15 +108,15 @@
     </section>
 
     <section class="sub-view" id="admin-laporan">
-      <div class="top"><h1 class="bar-title">Laporan Kegiatan</h1><button class="report-back" id="reportBackBtn" type="button" aria-label="Kembali ke ringkasan laporan" title="Kembali ke ringkasan" hidden>&#8592;</button></div>
+      <div class="top"><h1 class="bar-title">Laporan Kegiatan</h1><button class="report-back" id="reportBackBtn" type="button" aria-label="Kembali ke daftar kegiatan" title="Kembali ke daftar kegiatan" hidden>&#8592;</button></div>
       <div class="feature-filters report-filters">
         <label>Dari <input type="date" id="reportFrom"></label><label>Sampai <input type="date" id="reportTo"></label>
         <select id="reportKategori"><option value="">Semua kategori</option></select>
         <select id="reportStatus"><option value="">Semua status</option><option>Direncanakan</option><option>Berlangsung</option><option>Selesai</option><option>Batal</option></select>
         <button class="btn-add" id="runReportBtn">Tampilkan Rekap</button>
       </div>
-      <div class="report-summary" id="reportSummary"></div>
-      <div class="report-breakdown" id="reportBreakdown"></div>
+      <div class="report-summary" id="reportSummary" hidden></div>
+      <div class="report-breakdown" id="reportBreakdown" hidden></div>
       <div class="card-table report-table"><h2>Rekap per kegiatan dan peserta</h2><table><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Kategori</th><th>Status</th><th>Peserta</th><th>Hadir</th><th>Tidak Hadir</th></tr></thead><tbody id="report-rows"></tbody></table></div>
     </section>
 
@@ -250,6 +250,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="halaman.js?v=10"></script>
+<script src="halaman.js?v=11"></script>
 </body>
 </html>

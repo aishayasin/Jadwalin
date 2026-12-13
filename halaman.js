@@ -620,6 +620,14 @@ document.addEventListener("click", async (e) => {
       selectedAgendaId = nav.dataset.agendaId;
       renderAgendaDetail();
     }
+    if (nav.dataset.go === "admin-laporan") {
+      try {
+        await renderReport();
+        $("#reportSummary").hidden = true;
+        $("#reportBreakdown").hidden = true;
+        $("#reportBackBtn").hidden = true;
+      } catch (err) { alert(err.message); }
+    }
     return showSubView(nav.dataset.go);
   }
 
@@ -640,16 +648,16 @@ document.addEventListener("click", async (e) => {
     if (t.id === "runReportBtn") {
       try {
         await renderReport();
-        $("#reportSummary").hidden = true;
-        $("#reportBreakdown").hidden = true;
+        $("#reportSummary").hidden = false;
+        $("#reportBreakdown").hidden = false;
         $("#reportBackBtn").hidden = false;
         $("#admin-laporan").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) { alert(err.message); }
       return;
     }
     if (t.id === "reportBackBtn") {
-      $("#reportSummary").hidden = false;
-      $("#reportBreakdown").hidden = false;
+      $("#reportSummary").hidden = true;
+      $("#reportBreakdown").hidden = true;
       t.hidden = true;
       $("#admin-laporan").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
