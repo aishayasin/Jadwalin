@@ -68,9 +68,9 @@ CREATE TABLE IF NOT EXISTS pendaftaran (
 
 -- Data awal. Password kedua akun: password (segera ganti setelah login pertama)
 INSERT INTO users (username, password, role, nama, nim, jabatan, email, telepon, status) VALUES
-('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'Admin', NULL,  'Administrator', 'admin@gmail.com', NULL, 'Aktif'),
-('anggota', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user',  'Aisha', '123', 'Anggota',       NULL,              NULL, 'Aktif')
-ON DUPLICATE KEY UPDATE id = id;
+('admin', '$2y$12$fAKRA0HdAUni0yux5XV4o.8Hkxyfc4XzgVfQtXRQiNG/iOStav3By', 'admin', 'Admin', NULL,  'Administrator', 'admin@gmail.com', NULL, 'Aktif'),
+('anggota', '$2y$12$fAKRA0HdAUni0yux5XV4o.8Hkxyfc4XzgVfQtXRQiNG/iOStav3By', 'user',  'Aisha', '123', 'Anggota',       NULL,              NULL, 'Aktif')
+ON DUPLICATE KEY UPDATE password = IF(password = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', VALUES(password), password);
 
 INSERT IGNORE INTO kategori_kegiatan (nama_kategori) VALUES
 ('Rapat'), ('Pelatihan'), ('Sosial'), ('Lainnya');
