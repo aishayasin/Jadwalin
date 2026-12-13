@@ -276,3 +276,7 @@ td { padding: 14px 12px; }
 .agenda-card .agenda-info p, .detail-meta-list p { display: flex; align-items: center; gap: 6px; }
 .agenda-card .agenda-info .menu-icon, .detail-meta-list .menu-icon { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; }
 .detail-meta-list .menu-icon { color: #556270; }
+
+.stat-link { border: 0; width: 100%; text-align: left; font: inherit; cursor: pointer; transition: filter .15s ease, transform .15s ease; }
+.stat-link:hover { filter: brightness(.94); transform: translateY(-1px); }
+.stat-link:focus-visible { outline: 3px solid #FFF; outline-offset: 3px; }

@@ -41,6 +41,7 @@ let role = "admin";
 let members = [];
 let agendas = [];
 let categories = [];
+let agendaMonthFilter = "";
 let selectedAgendaId = null;
 let adminParticipantsAgendaId = null;
 let editingMemberId = null;
@@ -156,14 +157,32 @@ function renderAdminHome() {
     : `<p class="muted">Belum ada agenda mendatang.</p>`;
 }
 
+function openAdminAgendaFromStat(action) {
+  if (action === "members") return showSubView("admin-anggota");
+
+  $("#qAgenda").value = "";
+  $("#filterKategori").value = "";
+  $("#filterPic").value = "";
+  $("#filterStatus").value = "";
+  if (action === "month") {
+    agendaMonthFilter = todayISO().slice(0, 7);
+    $("#filterTanggal").value = "";
+  } else {
+    agendaMonthFilter = "";
+    $("#filterTanggal").value = todayISO();
+  }
+  renderAgendaTable();
+  showSubView("admin-agenda");
+}
 /* ---------- ADMIN: Agenda (CRUD) ---------- */
 function renderAgendaTable(filter = "") {
   const categoryId = $("#filterKategori")?.value || "";
   const picId = $("#filterPic")?.value || "";
   const status = $("#filterStatus")?.value || "";
   const date = $("#filterTanggal")?.value || "";
+  const month = agendaMonthFilter;
   const needle = filter.toLowerCase();
-  const rows = agendas.filter((a) => [a.nama_kegiatan, a.nama_kategori, a.nama_pic, a.lokasi].some((v) => String(v || "").toLowerCase().includes(needle)) && (!categoryId || String(a.kategori_id) === categoryId) && (!picId || String(a.pic_id) === picId) && (!status || a.status === status) && (!date || a.tanggal === date));
+  const rows = agendas.filter((a) => [a.nama_kegiatan, a.nama_kategori, a.nama_pic, a.lokasi].some((v) => String(v || "").toLowerCase().includes(needle)) && (!categoryId || String(a.kategori_id) === categoryId) && (!picId || String(a.pic_id) === picId) && (!status || a.status === status) && (!date || a.tanggal === date) && (!month || a.tanggal.startsWith(month)));
   $("#agenda-rows").innerHTML = rows.length
     ? rows
         .map(
@@ -613,6 +632,12 @@ document.addEventListener("click", async (e) => {
     $("#dashboardAgendaDetail").hidden = true;
     return;
   }
+  const statCard = t.closest("[data-stat-action]");
+  if (statCard) {
+    e.preventDefault();
+    openAdminAgendaFromStat(statCard.dataset.statAction);
+    return;
+  }
   const nav = t.closest("[data-go]");
   if (nav) {
     e.preventDefault();
@@ -731,4 +756,4 @@ $("#qAgenda").addEventListener("input", (e) => renderAgendaTable(e.target.value)
 $("#filterKategori").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
 $("#filterPic").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
 $("#filterStatus").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
-$("#filterTanggal").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
+$("#filterTanggal").addEventListener("change", () => { agendaMonthFilter = ""; renderAgendaTable($("#qAgenda").value); });
