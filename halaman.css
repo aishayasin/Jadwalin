@@ -280,3 +280,11 @@ td { padding: 14px 12px; }
 .stat-link { border: 0; width: 100%; text-align: left; font: inherit; cursor: pointer; transition: filter .15s ease, transform .15s ease; }
 .stat-link:hover { filter: brightness(.94); transform: translateY(-1px); }
 .stat-link:focus-visible { outline: 3px solid #FFF; outline-offset: 3px; }
+
+.soon-item + .soon-item { margin-top: 12px; }
+.soon-member { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.soon-member .member-avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #FFF; }
+.soon-member .menu-icon { width: 20px; height: 20px; color: #556270; }
+.soon-member .details h3 { margin: 0 0 4px; }
+.soon-member .details p { margin: 2px 0; color: #556270; }
+.stat-link[aria-pressed=true] { filter: brightness(.94); }

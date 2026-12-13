@@ -41,7 +41,7 @@ let role = "admin";
 let members = [];
 let agendas = [];
 let categories = [];
-let agendaMonthFilter = "";
+let adminHomePanel = "upcoming";
 let selectedAgendaId = null;
 let adminParticipantsAgendaId = null;
 let editingMemberId = null;
@@ -138,41 +138,47 @@ function renderAll() {
 }
 
 /* ---------- ADMIN: Dashboard ---------- */
-function renderAdminHome() {
-  const month = todayISO().slice(0, 7);
-  $("#stat-agenda").textContent = agendas.filter((a) => a.tanggal.startsWith(month)).length;
-  $("#stat-anggota").textContent = members.length;
-  $("#stat-hariini").textContent = agendas.filter((a) => a.tanggal === todayISO()).length;
-
-  const next = upcoming()[0];
-  $("#admin-soon").innerHTML = next
-    ? `<div class="soon-item">
-        <div class="date">${tglParts(next.tanggal).d} <small>${tglParts(next.tanggal).bln}</small></div>
-        <div class="details">
-          <h3>${esc(next.nama_kegiatan)}</h3>
-          <p>${menuIcon("clock")} ${jam(next)}</p>
-          <p>${menuIcon("pin")} ${esc(next.lokasi)}</p>
-        </div>
-      </div>`
-    : `<p class="muted">Belum ada agenda mendatang.</p>`;
+function agendaSoonItem(a) {
+  const date = tglParts(a.tanggal);
+  return `<div class="soon-item">
+    <div class="date">${date.d} <small>${date.bln}</small></div>
+    <div class="details">
+      <h3>${esc(a.nama_kegiatan)}</h3>
+      <p>${menuIcon("clock")} ${jam(a)}</p>
+      <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
+    </div>
+  </div>`;
 }
 
-function openAdminAgendaFromStat(action) {
-  if (action === "members") return showSubView("admin-anggota");
+function renderAdminHome() {
+  const month = todayISO().slice(0, 7);
+  const today = todayISO();
+  const monthAgendas = agendas.filter((a) => a.tanggal.startsWith(month));
+  const todayAgendas = agendas.filter((a) => a.tanggal === today);
+  $("#stat-agenda").textContent = monthAgendas.length;
+  $("#stat-anggota").textContent = members.length;
+  $("#stat-hariini").textContent = todayAgendas.length;
+  document.querySelectorAll("[data-stat-action]").forEach((card) => {
+    card.setAttribute("aria-pressed", String(card.dataset.statAction === adminHomePanel));
+  });
 
-  $("#qAgenda").value = "";
-  $("#filterKategori").value = "";
-  $("#filterPic").value = "";
-  $("#filterStatus").value = "";
-  if (action === "month") {
-    agendaMonthFilter = todayISO().slice(0, 7);
-    $("#filterTanggal").value = "";
+  let title = "Agenda Terdekat";
+  let content = "";
+  if (adminHomePanel === "month") {
+    title = "Kegiatan Bulan Ini";
+    content = monthAgendas.length ? monthAgendas.map(agendaSoonItem).join("") : '<p class="muted">Belum ada kegiatan bulan ini.</p>';
+  } else if (adminHomePanel === "today") {
+    title = "Agenda Hari Ini";
+    content = todayAgendas.length ? todayAgendas.map(agendaSoonItem).join("") : '<p class="muted">Tidak ada agenda hari ini.</p>';
+  } else if (adminHomePanel === "members") {
+    title = "Daftar Anggota";
+    content = members.length ? members.map((member) => `<div class="soon-member"><div class="member-avatar">${menuIcon("user")}</div><div class="details"><h3>${esc(member.nama)}</h3><p>${esc(member.nim || member.email || "Anggota")}</p><p>${esc([member.jabatan, member.status].filter(Boolean).join(" / ") || "Anggota")}</p></div></div>`).join("") : '<p class="muted">Belum ada anggota.</p>';
   } else {
-    agendaMonthFilter = "";
-    $("#filterTanggal").value = todayISO();
+    const next = upcoming()[0];
+    content = next ? agendaSoonItem(next) : '<p class="muted">Belum ada agenda mendatang.</p>';
   }
-  renderAgendaTable();
-  showSubView("admin-agenda");
+  $("#adminHomePanelTitle").textContent = title;
+  $("#admin-soon").innerHTML = content;
 }
 /* ---------- ADMIN: Agenda (CRUD) ---------- */
 function renderAgendaTable(filter = "") {
@@ -180,9 +186,8 @@ function renderAgendaTable(filter = "") {
   const picId = $("#filterPic")?.value || "";
   const status = $("#filterStatus")?.value || "";
   const date = $("#filterTanggal")?.value || "";
-  const month = agendaMonthFilter;
   const needle = filter.toLowerCase();
-  const rows = agendas.filter((a) => [a.nama_kegiatan, a.nama_kategori, a.nama_pic, a.lokasi].some((v) => String(v || "").toLowerCase().includes(needle)) && (!categoryId || String(a.kategori_id) === categoryId) && (!picId || String(a.pic_id) === picId) && (!status || a.status === status) && (!date || a.tanggal === date) && (!month || a.tanggal.startsWith(month)));
+  const rows = agendas.filter((a) => [a.nama_kegiatan, a.nama_kategori, a.nama_pic, a.lokasi].some((v) => String(v || "").toLowerCase().includes(needle)) && (!categoryId || String(a.kategori_id) === categoryId) && (!picId || String(a.pic_id) === picId) && (!status || a.status === status) && (!date || a.tanggal === date));
   $("#agenda-rows").innerHTML = rows.length
     ? rows
         .map(
@@ -635,7 +640,9 @@ document.addEventListener("click", async (e) => {
   const statCard = t.closest("[data-stat-action]");
   if (statCard) {
     e.preventDefault();
-    openAdminAgendaFromStat(statCard.dataset.statAction);
+    adminHomePanel = adminHomePanel === statCard.dataset.statAction ? "upcoming" : statCard.dataset.statAction;
+    renderAdminHome();
+    showSubView("admin-home");
     return;
   }
   const nav = t.closest("[data-go]");
@@ -756,4 +763,4 @@ $("#qAgenda").addEventListener("input", (e) => renderAgendaTable(e.target.value)
 $("#filterKategori").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
 $("#filterPic").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
 $("#filterStatus").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
-$("#filterTanggal").addEventListener("change", () => { agendaMonthFilter = ""; renderAgendaTable($("#qAgenda").value); });
+$("#filterTanggal").addEventListener("change", () => renderAgendaTable($("#qAgenda").value));
