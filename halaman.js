@@ -143,16 +143,15 @@ function renderAll() {
 /* ---------- ADMIN: Dashboard ---------- */
 function agendaSoonItem(a) {
   const date = tglParts(a.tanggal);
-  return `<div class="soon-item">
+  return `<button type="button" class="soon-item admin-soon-item" data-admin-agenda="${a.id}" aria-label="Buka agenda ${esc(a.nama_kegiatan)}">
     <div class="date">${date.d} <small>${date.bln}</small></div>
     <div class="details">
       <h3>${esc(a.nama_kegiatan)}</h3>
       <p>${menuIcon("clock")} ${jam(a)}</p>
       <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
     </div>
-  </div>`;
+  </button>`;
 }
-
 function renderAdminHome() {
   const month = todayISO().slice(0, 7);
   const today = todayISO();
@@ -681,6 +680,7 @@ document.addEventListener("click", async (e) => {
     $("#dashboardAgendaDetail").hidden = true;
     return;
   }
+  const adminAgendaCard = t.closest("[data-admin-agenda]"); if (adminAgendaCard) { showSubView("admin-agenda"); $("#qAgenda").value = ""; $("#filterTanggal").value = ""; renderAgendaTable(); return; }
   const statCard = t.closest("[data-stat-action]");
   if (statCard) {
     e.preventDefault();

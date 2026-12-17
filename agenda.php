@@ -17,11 +17,24 @@ function selectSql(): string {
 
 function validate(array $d): array {
     need($d, ['nama_kegiatan', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi', 'kategori_id', 'pic_id']);
+    $kategoriId = filter_var($d['kategori_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $picId = filter_var($d['pic_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$kategoriId) fail('Kategori wajib dipilih');
+    if (!$picId) fail('Penanggung jawab wajib dipilih');
+
+    global $pdo;
+    $checkKategori = $pdo->prepare('SELECT 1 FROM kategori_kegiatan WHERE id = ?');
+    $checkKategori->execute([$kategoriId]);
+    if (!$checkKategori->fetchColumn()) fail('Kategori yang dipilih tidak ditemukan');
+    $checkPic = $pdo->prepare("SELECT 1 FROM users WHERE id = ? AND status = 'Aktif'");
+    $checkPic->execute([$picId]);
+    if (!$checkPic->fetchColumn()) fail('Penanggung jawab harus anggota aktif');
+
     $status = $d['status'] ?? 'Direncanakan';
     if (!in_array($status, ['Direncanakan', 'Berlangsung', 'Selesai', 'Batal'], true)) fail('Status kegiatan tidak valid');
     return [
         trim($d['nama_kegiatan']), $d['tanggal'], $d['jam_mulai'], $d['jam_selesai'],
-        trim($d['lokasi']), $d['kategori_id'] ?: null, $d['pic_id'] ?: null,
+        trim($d['lokasi']), $kategoriId, $picId,
         $d['deskripsi'] ?? '', $status,
     ];
 }
