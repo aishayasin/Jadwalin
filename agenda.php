@@ -42,6 +42,10 @@ function validate(array $d): array {
 try {
     switch ($method) {
         case 'GET':
+            // PIC agenda otomatis tercatat sebagai peserta, termasuk agenda lama.
+            $pdo->exec('INSERT INTO pendaftaran (agenda_id, user_id)
+                        SELECT id, pic_id FROM agenda WHERE pic_id IS NOT NULL
+                        ON DUPLICATE KEY UPDATE user_id = VALUES(user_id)');
             if ($id) {
                 $st = $pdo->prepare(selectSql() . ' WHERE a.id = :id');
                 $st->execute([':uid' => $uid, ':id' => $id]);
@@ -54,16 +58,25 @@ try {
 
         case 'POST':
             $p = validate(body());
+            $pdo->beginTransaction();
             $pdo->prepare('INSERT INTO agenda (nama_kegiatan, tanggal, jam_mulai, jam_selesai, lokasi, kategori_id, pic_id, deskripsi, status)
                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute($p);
-            out(['id' => (int)$pdo->lastInsertId()], 201);
+            $agendaId = (int)$pdo->lastInsertId();
+            $pdo->prepare('INSERT INTO pendaftaran (agenda_id, user_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id')
+                ->execute([$agendaId, $p[6]]);
+            $pdo->commit();
+            out(['id' => $agendaId], 201);
 
         case 'PUT':
             if (!$id) fail('ID wajib diisi');
             $p = validate(body());
             $p[] = $id;
+            $pdo->beginTransaction();
             $pdo->prepare('UPDATE agenda SET nama_kegiatan=?, tanggal=?, jam_mulai=?, jam_selesai=?, lokasi=?, kategori_id=?, pic_id=?, deskripsi=?, status=?
                            WHERE id=?')->execute($p);
+            $pdo->prepare('INSERT INTO pendaftaran (agenda_id, user_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id')
+                ->execute([$id, $p[6]]);
+            $pdo->commit();
             out(['ok' => true]);
 
         case 'DELETE':
@@ -75,5 +88,6 @@ try {
             fail('Metode permintaan tidak didukung', 405);
     }
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     fail('Kesalahan database', 500);
 }

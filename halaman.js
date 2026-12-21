@@ -10,6 +10,7 @@ const menus = {
   admin: [
     ["home", "Beranda", "admin-home"],
     ["calendar", "Kelola Agenda", "admin-agenda"],
+    ["users", "Kelola Peserta", "admin-peserta"],
     ["users", "Kelola Anggota", "admin-anggota"],
     ["tag", "Kategori", "admin-kategori"],
     ["chart", "Laporan", "admin-laporan"],
@@ -38,10 +39,11 @@ const menuIcon = (name) => `<svg class="menu-icon" viewBox="0 0 24 24" fill="non
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
 let currentUser = null;
-let isGuest = false;
+
 let role = "admin";
 let members = [];
 let agendas = [];
+let adminRegistrations = [];
 let categories = [];
 let adminHomePanel = "upcoming";
 let userHomePanel = "default";
@@ -118,10 +120,14 @@ async function loadCategories() {
   categories = await api("kategori.php");
 }
 
+async function loadAdminRegistrations() {
+  adminRegistrations = await api("pendaftaran.php");
+}
+
 async function refreshAll() {
   await loadAgendas();
   if (role === "admin") {
-    await Promise.all([loadMembers(), loadCategories()]);
+    await Promise.all([loadMembers(), loadCategories(), loadAdminRegistrations()]);
     renderCategoryOptions();
   }
   renderAll();
@@ -131,6 +137,7 @@ function renderAll() {
   if (role === "admin") {
     renderAdminHome();
     renderAgendaTable($("#qAgenda").value);
+    renderParticipantsPage();
     renderMembersTable($("#q").value);
     renderCategoriesTable();
   } else {
@@ -143,12 +150,15 @@ function renderAll() {
 /* ---------- ADMIN: Dashboard ---------- */
 function agendaSoonItem(a) {
   const date = tglParts(a.tanggal);
+  const attendees = adminRegistrations.filter((registration) => String(registration.agenda_id) === String(a.id));
+  const attendeeNames = attendees.length ? attendees.map((registration) => esc(registration.nama)).join(", ") : "Belum ada pendaftar";
   return `<button type="button" class="soon-item admin-soon-item" data-admin-agenda="${a.id}" aria-label="Buka agenda ${esc(a.nama_kegiatan)}">
     <div class="date">${date.d} <small>${date.bln}</small></div>
     <div class="details">
       <h3>${esc(a.nama_kegiatan)}</h3>
       <p>${menuIcon("clock")} ${jam(a)}</p>
       <p>${menuIcon("pin")} ${esc(a.lokasi)}</p>
+      <p class="admin-attendees">Pendaftar: ${attendeeNames}</p>
     </div>
   </button>`;
 }
@@ -200,7 +210,6 @@ function renderAgendaTable(filter = "") {
         <td>${esc(a.lokasi)}<small class="table-sub">${esc(a.nama_kategori || "Tanpa kategori")} · Penanggung jawab: ${esc(a.nama_pic || "-")}</small></td>
         <td>${esc(a.status)}</td>
         <td class="act-btns">
-          <button class="btn-people" data-participants="${a.id}" title="Kelola peserta">Peserta (${a.jumlah_peserta || 0})</button>
           <button class="btn-edit" data-edit-agenda="${a.id}" title="Ubah">✎</button>
           <button class="btn-cross" data-del-agenda="${a.id}" title="Hapus">✕</button>
         </td>
@@ -231,6 +240,35 @@ function renderCategoryOptions() {
   }
   const participantSelect = $("#participantMember");
   if (participantSelect) participantSelect.innerHTML = members.filter((m) => m.status === "Aktif").map((m) => `<option value="${m.id}">${esc(m.nama)} (${esc(m.nim)})</option>`).join("");
+}
+
+function renderParticipantsPage() {
+  const agendaSelect = $("#participantAgendaSelect");
+  const activeAgendaId = agendas.some((a) => String(a.id) === String(adminParticipantsAgendaId)) ? adminParticipantsAgendaId : agendas[0]?.id;
+  adminParticipantsAgendaId = activeAgendaId ?? null;
+  agendaSelect.innerHTML = agendas.length
+    ? agendas.map((a) => `<option value="${a.id}" ${String(a.id) === String(activeAgendaId) ? "selected" : ""}>${esc(a.nama_kegiatan)}</option>`).join("")
+    : '<option value="">Belum ada agenda</option>';
+
+  const agenda = agendas.find((a) => String(a.id) === String(activeAgendaId));
+  $("#participantsTitle").textContent = agenda ? `Peserta: ${agenda.nama_kegiatan}` : "Peserta kegiatan";
+  if (!agenda) {
+    $("#participantMember").innerHTML = '<option value="">Belum ada anggota aktif</option>';
+    $("#participantAddBtn").disabled = true;
+    $("#participant-rows").innerHTML = '<tr><td colspan="4" class="empty-row">Belum ada agenda.</td></tr>';
+    return;
+  }
+
+  const list = adminRegistrations.filter((p) => String(p.agenda_id) === String(agenda.id));
+  const registered = new Set(list.map((p) => String(p.user_id)));
+  const eligible = members.filter((m) => m.status === "Aktif" && !registered.has(String(m.id)));
+  $("#participantMember").innerHTML = eligible.length
+    ? eligible.map((m) => `<option value="${m.id}">${esc(m.nama)} (${esc(m.nim)})</option>`).join("")
+    : '<option value="">Semua anggota aktif sudah terdaftar</option>';
+  $("#participantAddBtn").disabled = !eligible.length;
+  $("#participant-rows").innerHTML = list.length
+    ? list.map((p) => `<tr><td>${esc(p.nama)}</td><td>${esc(p.nim)}</td><td><select data-attendance="${p.id}"><option ${p.kehadiran === "Belum" ? "selected" : ""}>Belum</option><option ${p.kehadiran === "Hadir" ? "selected" : ""}>Hadir</option><option ${p.kehadiran === "Tidak Hadir" ? "selected" : ""}>Tidak Hadir</option></select></td><td><button class="btn-cross" data-remove-participant="${p.id}" title="Hapus peserta">Hapus</button></td></tr>`).join("")
+    : '<tr><td colspan="4" class="empty-row">Belum ada peserta</td></tr>';
 }
 
 function renderCategoriesTable() {
@@ -265,16 +303,6 @@ function openCategoryModal(category = null) {
   $("#categoryModalTitle").textContent = category ? "Ubah Kategori" : "Tambah Kategori";
   if (category) form.nama_kategori.value = category.nama_kategori;
   $("#modal-kategori").classList.add("open");
-}
-
-async function openParticipants(agenda) {
-  adminParticipantsAgendaId = agenda.id;
-  $("#participantsTitle").textContent = `Peserta: ${agenda.nama_kegiatan}`;
-  const list = await api(`pendaftaran.php?agenda_id=${agenda.id}`);
-  const registered = new Set(list.map((p) => String(p.user_id)));
-  $("#participantMember").innerHTML = members.filter((m) => m.status === "Aktif" && !registered.has(String(m.id))).map((m) => `<option value="${m.id}">${esc(m.nama)} (${esc(m.nim)})</option>`).join("");
-  $("#participant-rows").innerHTML = list.length ? list.map((p) => `<tr><td>${esc(p.nama)}</td><td>${esc(p.nim)}</td><td><select data-attendance="${p.id}"><option ${p.kehadiran === "Belum" ? "selected" : ""}>Belum</option><option ${p.kehadiran === "Hadir" ? "selected" : ""}>Hadir</option><option ${p.kehadiran === "Tidak Hadir" ? "selected" : ""}>Tidak Hadir</option></select></td><td><button class="btn-cross" data-remove-participant="${p.id}" title="Hapus peserta">Hapus</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty-row">Belum ada peserta</td></tr>';
-  $("#modal-peserta").classList.add("open");
 }
 
 async function renderReport() {
@@ -337,7 +365,7 @@ $("#participantForm").addEventListener("submit", async (e) => {
     await api("pendaftaran.php", { method: "POST", data: { agenda_id: adminParticipantsAgendaId, user_id: e.target.user_id.value } });
     notify("Peserta berhasil ditambahkan.");
     await refreshAll();
-    await openParticipants(agendas.find((a) => a.id == adminParticipantsAgendaId));
+    renderParticipantsPage();
   } catch (err) { alert(err.message); }
 });
 
@@ -436,7 +464,7 @@ function userAgendaSoonItem(a) {
 }
 
 function renderUserHome() {
-  $("#userGreeting").textContent = isGuest ? "Halo \u{1F44B}" : `Halo, ${currentUser.nama} \u{1F44B}`;
+  $("#userGreeting").textContent = `Halo, ${currentUser.nama} \u{1F44B}`;
   const list = upcoming();
   const next = list[0];
   const registered = agendas.filter((a) => +a.terdaftar === 1);
@@ -462,7 +490,7 @@ function renderUserHome() {
     } else if (userHomePanel === "mine") {
       title = "Agenda Saya";
       items = registered;
-      emptyMessage = isGuest ? "Mode tamu belum bisa mendaftar agenda." : "Kamu belum mengikuti agenda.";
+      emptyMessage = "Kamu belum mengikuti agenda.";
     } else {
       title = "Agenda Terdekat";
       items = next ? [next] : [];
@@ -493,11 +521,12 @@ function renderAgendaDetail() {
   }
   const done = +a.terdaftar === 1;
   const canJoin = ["Aktif", "Direncanakan", "Berlangsung"].includes(a.status);
-  const registrationControl = isGuest
-    ? "<p class=\"muted\">Masuk sebagai anggota untuk mendaftar kegiatan.</p>"
+  const isPic = String(a.pic_id) === String(currentUser.id);
+  const registrationControl = isPic
+    ? '<button type="button" class="btn-submit-action done" disabled>Terdaftar sebagai PIC &#10003;</button>'
     : canJoin
-      ? `<button id="daftarBtn" class="btn-submit-action ${done ? "done" : ""}" data-agenda="${a.id}">${done ? "Terdaftar &#10003; (klik untuk batal)" : "Daftar"}</button>`
-      : "<p class=\"muted\">Pendaftaran sudah ditutup.</p>";
+    ? `<button id="daftarBtn" class="btn-submit-action ${done ? "done" : ""}" data-agenda="${a.id}">${done ? "Terdaftar &#10003; (klik untuk batal)" : "Daftar"}</button>`
+    : "<p class=\"muted\">Pendaftaran sudah ditutup.</p>";
   $("#dashboardAgendaDetail").hidden = false;
   $("#dashboard-agenda-detail").innerHTML = `
     <div class="agenda-image-placeholder"><p>🖼️ Foto agenda</p></div>
@@ -515,36 +544,7 @@ function renderAgendaDetail() {
     ${registrationControl}`;
 }
 
-function guestDate(daysFromToday) {
-  const date = new Date();
-  date.setDate(date.getDate() + daysFromToday);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function enterGuestMode() {
-  userHomePanel = "default";
-  isGuest = true;
-  role = "user";
-  currentUser = { id: 0, role: "user", nama: "Tamu", nim: "Mode lihat saja", email: "", telepon: "" };
-  selectedAgendaId = null;
-  agendas = [
-    { id: "guest-1", nama_kegiatan: "Rapat Koordinasi", tanggal: guestDate(2), jam_mulai: "09:00:00", jam_selesai: "11:00:00", lokasi: "Ruang Rapat", deskripsi: "Rapat untuk membahas rencana kegiatan organisasi.", status: "Direncanakan", nama_kategori: "Rapat", nama_pic: "Tim Organisasi", jumlah_peserta: 8, terdaftar: 0 },
-    { id: "guest-2", nama_kegiatan: "Pelatihan Organisasi", tanggal: guestDate(5), jam_mulai: "08:00:00", jam_selesai: "12:00:00", lokasi: "Aula", deskripsi: "Pelatihan dasar organisasi untuk seluruh anggota.", status: "Direncanakan", nama_kategori: "Pelatihan", nama_pic: "Tim Acara", jumlah_peserta: 12, terdaftar: 0 },
-    { id: "guest-3", nama_kegiatan: "Bakti Sosial", tanggal: guestDate(10), jam_mulai: "08:00:00", jam_selesai: "12:00:00", lokasi: "Kampung Melati", deskripsi: "Kegiatan sosial bersama warga sekitar.", status: "Direncanakan", nama_kategori: "Sosial", nama_pic: "Tim Sosial", jumlah_peserta: 5, terdaftar: 0 },
-  ];
-  members = [];
-  categories = [];
-  $("#login-page").style.display = "none";
-  $("#main-app").style.display = "flex";
-  renderMenu();
-  renderAll();
-  showSubView("user-home");
-}
 /* ---------- Login / Logout ---------- */
-$("#guestLoginBtn").addEventListener("click", enterGuestMode);
 
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -555,7 +555,6 @@ $("#loginForm").addEventListener("submit", async (e) => {
       method: "POST",
       data: { username: $("#username").value, password: $("#password").value },
     });
-    isGuest = false;
     userHomePanel = "default";
     role = currentUser.role;
     selectedAgendaId = null;
@@ -575,7 +574,6 @@ $("#logoutBtn").innerHTML = `${menuIcon("logout")} <span>Keluar</span>`;
 $("#logoutBtn").addEventListener("click", (e) => {
   e.preventDefault();
   currentUser = null;
-  isGuest = false;
   members = [];
   agendas = [];
   $("#main-app").style.display = "none";
@@ -712,6 +710,7 @@ document.addEventListener("click", async (e) => {
         $("#reportBackBtn").hidden = true;
       } catch (err) { alert(err.message); }
     }
+    if (nav.dataset.go === "admin-peserta") renderParticipantsPage();
     return showSubView(nav.dataset.go);
   }
 
@@ -746,13 +745,12 @@ document.addEventListener("click", async (e) => {
       $("#admin-laporan").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    if (t.dataset.participants) return openParticipants(agendas.find((a) => a.id == t.dataset.participants));
     if (t.dataset.removeParticipant) {
       if (confirm("Hapus peserta dari kegiatan ini?")) {
         await api(`pendaftaran.php?id=${t.dataset.removeParticipant}`, { method: "DELETE" });
         await refreshAll();
         notify("Peserta berhasil dihapus.");
-        return openParticipants(agendas.find((a) => a.id == adminParticipantsAgendaId));
+        return renderParticipantsPage();
       }
       return;
     }
@@ -782,7 +780,6 @@ document.addEventListener("click", async (e) => {
 
     // --- Daftar / batal daftar agenda ---
     if (t.id === "daftarBtn") {
-      if (isGuest) { notify("Masuk sebagai anggota untuk mendaftar."); return; }
       const agendaId = t.dataset.agenda;
       const a = agendas.find((x) => x.id == agendaId);
       if (+a.terdaftar === 1) {
@@ -799,6 +796,11 @@ document.addEventListener("click", async (e) => {
 });
 
 document.addEventListener("change", async (e) => {
+  if (e.target.id === "participantAgendaSelect") {
+    adminParticipantsAgendaId = e.target.value || null;
+    renderParticipantsPage();
+    return;
+  }
   const select = e.target.closest("[data-attendance]");
   if (!select) return;
   try {

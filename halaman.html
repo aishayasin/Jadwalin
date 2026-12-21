@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jadwalin</title>
-  <link rel="stylesheet" href="halaman.css?v=14">
+  <link rel="stylesheet" href="halaman.css?v=17">
 </head>
 <body>
 
@@ -21,7 +21,7 @@
       <p class="login-error" id="loginError"></p>
       <button type="submit" class="btn-login">Masuk</button>
       <p class="switch-auth">Belum punya akun? <a href="#" id="showRegister">Buat akun</a></p>
-      <button type="button" class="btn-guest" id="guestLoginBtn">Masuk sebagai Tamu</button>
+
     </form>
 
     <form id="registerForm" style="display:none">
@@ -99,6 +99,16 @@
           <thead><tr><th>No</th><th>Nama Kegiatan</th><th>Tanggal</th><th>Lokasi, kategori &amp; penanggung jawab</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="agenda-rows"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="sub-view" id="admin-peserta">
+      <div class="top"><h1 class="bar-title">Kelola Peserta</h1></div>
+      <div class="feature-filters"><label for="participantAgendaSelect">Pilih agenda</label><select id="participantAgendaSelect" aria-label="Pilih agenda"></select></div>
+      <div class="card-table">
+        <h2 id="participantsTitle">Peserta kegiatan</h2>
+        <form id="participantForm" class="participant-add"><label for="participantMember">Tambah anggota</label><select name="user_id" id="participantMember" required></select><button class="btn-add" id="participantAddBtn" type="submit">Tambahkan</button></form>
+        <table><thead><tr><th>Nama</th><th>NIM</th><th>Kehadiran</th><th>Aksi</th></tr></thead><tbody id="participant-rows"></tbody></table>
       </div>
     </section>
 
@@ -246,16 +256,8 @@
   </form></div>
 </div>
 
-<div class="modal-overlay" id="modal-peserta">
-  <div class="modal modal-wide"><h2 id="participantsTitle">Peserta Kegiatan</h2>
-    <form id="participantForm" class="participant-add"><label>Tambah anggota</label><select name="user_id" id="participantMember" required></select><button class="btn-add" type="submit">Tambahkan</button></form>
-    <div class="card-table"><table><thead><tr><th>Nama</th><th>NIM</th><th>Kehadiran</th><th>Aksi</th></tr></thead><tbody id="participant-rows"></tbody></table></div>
-    <div class="modal-actions"><button type="button" class="btn-cancel" data-close>Tutup</button></div>
-  </div>
-</div>
-
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="halaman.js?v=17"></script>
+<script src="halaman.js?v=21"></script>
 </body>
 </html>
